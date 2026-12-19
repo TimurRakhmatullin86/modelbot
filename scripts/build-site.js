@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: TimurRakhmatullin86/modelbot@v0
+      - uses: TimurRakhmatullin86/modelbot@v0.1.0.1.0
         with: { mode: warn }   # or "pr" to open one PR with replacements</pre>
 <p>Or run once: <code>npx github:TimurRakhmatullin86/modelbot .</code></p>
 
