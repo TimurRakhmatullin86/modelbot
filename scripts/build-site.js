@@ -87,5 +87,27 @@ document.getElementById("q").addEventListener("input", (e) => {
 
 fs.mkdirSync(path.join(root, "site", "data"), { recursive: true });
 fs.writeFileSync(path.join(root, "site", "index.html"), html);
+const llms = `# modelbot
+
+> Dependabot for LLMs. A GitHub Action and CLI that finds retired or soon-retired AI model IDs (OpenAI, Anthropic, Google) and stale hardcoded token prices in code, and reports the shutdown date, provider notice and replacement. Read-only by default; optional PR mode swaps model IDs. Free, MIT, no dependencies.
+
+## Install
+- GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.0\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
+- CLI: \`npx github:TimurRakhmatullin86/modelbot .\`
+
+## Data
+- [Shutdown calendar](https://timurrakhmatullin86.github.io/modelbot/): upcoming and past LLM model shutdowns with replacements
+- [deprecations.json](https://timurrakhmatullin86.github.io/modelbot/data/deprecations.json): model id, provider, status, shutdown date, replacement, source URL
+- [prices.json](https://timurrakhmatullin86.github.io/modelbot/data/prices.json): USD per 1M tokens, refreshed daily
+- [Full price table, 5,000+ models](https://timurrakhmatullin86.github.io/llm-price/)
+
+## Next shutdowns (as of ${today})
+${upcoming.map((m) => `- ${m.id} (${m.provider}): ${m.date}, replace with ${m.replacement}`).join("\n")}
+
+## Docs
+- [README](https://github.com/TimurRakhmatullin86/modelbot#readme)
+- [Census method](https://github.com/TimurRakhmatullin86/modelbot/blob/main/docs/census.md)
+`;
+fs.writeFileSync(path.join(root, "site", "llms.txt"), llms);
 for (const f of ["deprecations.json", "prices.json"]) fs.copyFileSync(path.join(root, "data", f), path.join(root, "site", "data", f));
 console.log(`site/index.html: ${upcoming.length} upcoming, ${past.length} past, price rows: ${priceRows.split("\n").length}`);
