@@ -12,7 +12,7 @@ Shutdown calendar and price table: **https://timurrakhmatullin86.github.io/model
 
 - `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` shut down on **2027-01-14**. `claude-opus-4-5` follows on 2027-01-22.
 - `gemini-2.5-flash` and `gemini-2.5-pro` have been silently rerouted to other models, at other prices, since 2026-12-01.
-- A December 2026 scan of public GitHub found 967 active repos with 20+ stars that still call already-retired models in code.
+- A December 2026 scan of public GitHub found 873 active repos with 20+ stars that still call already-shut-down models in code, and 967 counting models with an announced shutdown date. [Method](docs/census.md).
 
 ## GitHub Action
 
