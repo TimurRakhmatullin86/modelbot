@@ -1,5 +1,7 @@
 # modelbot
 
+[![CI](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/ci.yml/badge.svg)](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TimurRakhmatullin86/modelbot/badge)](https://scorecard.dev/viewer/?uri=github.com/TimurRakhmatullin86/modelbot) [![CodeQL](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/codeql.yml/badge.svg)](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/codeql.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Dependabot for LLMs.** modelbot finds retired and soon-to-retire AI model IDs in your code (OpenAI, Anthropic, Google) and hardcoded token prices that no longer match list prices. It tells you the shutdown date, links the provider's notice, and names the replacement. If you opt in, it opens one PR that swaps the IDs.
 
 It works next to Dependabot and Renovate. They update packages; modelbot updates the model strings and prices those tools don't look at.
@@ -65,6 +67,16 @@ src/app.py:8   price gpt-4o-mini output_cost_per_1k=0.0009  current 0.0006
 - Data lives in [`data/deprecations.json`](data/deprecations.json) (shutdown dates, replacements, provider links) and [`data/prices.json`](data/prices.json) (USD per 1M tokens, from the public LiteLLM table, the same data [llm-price](https://github.com/TimurRakhmatullin86/llm-price) serves). Both files are plain JSON, so other tools can read them.
 
 Replacements are suggestions. A newer model can behave differently with your prompts, so review the PR and run your evals before merging.
+
+## Security and trust
+
+- **Read-only by default.** In `mode: warn` the Action only reads your checkout and writes annotations and a job summary. It needs no write permissions: `permissions: contents: read` is enough.
+- Write access (`contents: write`, `pull-requests: write`) is needed only if you opt in to `mode: pr`. The PR goes to a branch, `modelbot/model-updates`, and never to your default branch.
+- No dependencies, no network calls and no telemetry at run time. Everything runs from the files in this repository: `bin/`, `src/` and `data/`, about 500 lines you can read.
+- Pin the Action to a full commit SHA for the strongest guarantee, for example `uses: TimurRakhmatullin86/modelbot@<commit-sha> # v0.1.0`. Dependabot keeps SHA pins up to date.
+- Every workflow here uses SHA-pinned actions and least-privilege permissions. [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/TimurRakhmatullin86/modelbot) and CodeQL run on every push.
+- npm releases are published from GitHub Actions with [provenance](https://docs.npmjs.com/generating-provenance-statements). Check them with `npm audit signatures`.
+- Report a vulnerability: see [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
