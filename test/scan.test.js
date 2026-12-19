@@ -37,7 +37,7 @@ test("--fix swaps model IDs and never touches prices", () => {
   fs.cpSync(FIXTURE, dir, { recursive: true });
   applyFixes(dir, scan(dir, { today }));
   const src = fs.readFileSync(path.join(dir, "src/app.py"), "utf8");
-  assert.match(src, /model="gpt-6-luna"/);
+  assert.match(src, /model="gpt-5.6-terra"/);
   assert.match(src, /"claude-sonnet-5-5"/);
   assert.match(src, /0\.0009/, "price untouched");
   assert.match(src, /gpt-4o-transcribe/, "unrelated model untouched");
