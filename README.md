@@ -1,12 +1,12 @@
 # modelbot
 
-[![CI](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/ci.yml/badge.svg)](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TimurRakhmatullin86/modelbot/badge)](https://scorecard.dev/viewer/?uri=github.com/TimurRakhmatullin86/modelbot) [![CodeQL](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/codeql.yml/badge.svg)](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/codeql.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/ci.yml/badge.svg)](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TimurRakhmatullin86/modelbot/badge)](https://scorecard.dev/viewer/?uri=github.com/TimurRakhmatullin86/modelbot) [![CodeQL](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/codeql.yml/badge.svg)](https://github.com/TimurRakhmatullin86/modelbot/actions/workflows/codeql.yml) [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-modelbot-blue?logo=github)](https://github.com/marketplace/actions/modelbot-retired-ai-models-and-stale-prices) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Dependabot for LLMs.** modelbot finds retired and soon-to-retire AI model IDs in your code (OpenAI, Anthropic, Google) and hardcoded token prices that no longer match list prices. It tells you the shutdown date, links the provider's notice, and names the replacement. If you opt in, it opens one PR that swaps the IDs.
 
 It works next to Dependabot and Renovate. They update packages; modelbot updates the model strings and prices those tools don't look at.
 
-Shutdown calendar and price table: **https://timurrakhmatullin86.github.io/modelbot/**
+Shutdown calendar and price table: **https://timurrakhmatullin86.github.io/modelbot/** · Install from the [GitHub Marketplace](https://github.com/marketplace/actions/modelbot-retired-ai-models-and-stale-prices)
 
 ## Why
 

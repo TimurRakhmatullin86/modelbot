@@ -51,6 +51,7 @@ input{padding:6px 10px;width:260px;border:1px solid var(--line);border-radius:6p
 <p class="lead">Which models stop working next, what to switch to, and what it costs. Updated ${esc(today)}. Data: <a href="data/deprecations.json">deprecations.json</a>, <a href="data/prices.json">prices.json</a>.</p>
 
 <h2>Find these in your repo automatically</h2>
+<p><a href="https://github.com/marketplace/actions/modelbot-retired-ai-models-and-stale-prices">Install modelbot from the GitHub Marketplace</a>. Free, open source, read-only by default.</p>
 <pre>name: modelbot
 on: { schedule: [{ cron: "0 6 * * 1" }], pull_request: {} }
 permissions: { contents: write, pull-requests: write }
