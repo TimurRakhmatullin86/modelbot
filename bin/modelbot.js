@@ -7,7 +7,7 @@ const { markdown, when } = require("../src/report");
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
-const VALUE_FLAGS = ["--fail-on", "--today"];
+const VALUE_FLAGS = ["--fail-on", "--today", "--prefix"];
 const opt = (n, d) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : d;
@@ -43,7 +43,8 @@ if (flag("--json")) {
       ? `${f.model.id} ${when(f.model, today)}. Replacement: ${f.model.replacement}. Source: ${f.model.source}`
       : `Hardcoded price for ${f.model} (${f.key}=${f.found}) differs from current list price ${f.expected ?? f.current + " per 1M tokens"}`;
     const level = f.kind === "model" && f.model.status !== "deprecated" ? "error" : "warning";
-    console.log(`::${level} file=${f.file},line=${f.line},title=modelbot::${msg}`);
+    const file = path.posix.join(opt("--prefix", "."), f.file);
+    console.log(`::${level} file=${file},line=${f.line},title=modelbot::${msg}`);
   }
 } else if (flag("--markdown")) {
   console.log(markdown(findings, { today, mode: flag("--fix") ? "pr" : "warn" }));
