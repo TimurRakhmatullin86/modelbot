@@ -9,12 +9,14 @@
   "files": [
     "src/",
     "bin/",
-    "data/"
+    "data/",
+    "renovate/"
   ],
   "scripts": {
     "test": "node --test test/scan.test.js",
     "refresh-prices": "node scripts/refresh-prices.js",
-    "build-site": "node scripts/build-site.js"
+    "build-site": "node scripts/build-site.js",
+    "build-renovate": "node scripts/build-renovate.js"
   },
   "keywords": [
     "llm",
