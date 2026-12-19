@@ -60,6 +60,18 @@ src/app.py:4   gpt-4o  shuts down 2027-01-14 (in 26 days)  -> gpt-6-luna
 src/app.py:8   price gpt-4o-mini output_cost_per_1k=0.0009  current 0.0006
 ```
 
+## Renovate preset
+
+Already use Renovate? Add one line and Renovate opens a grouped "retired LLM models" PR with the provider's recommended replacements, on its own schedule:
+
+```json
+{
+  "extends": ["github>TimurRakhmatullin86/modelbot//renovate/preset"]
+}
+```
+
+The preset is generated from `data/deprecations.json` and matches model IDs in quoted strings (Python, JS/TS, Go, Java and others) and in unquoted YAML values. Tests, fixtures and docs are ignored. Prices are not touched.
+
 ## How it decides
 
 - A model ID counts only inside a string literal (or a YAML/TOML value), so comments and prose are skipped. `gpt-4o-transcribe` is not mistaken for `gpt-4o`.

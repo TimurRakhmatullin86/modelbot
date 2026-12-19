@@ -14,6 +14,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Renovate preset is up to date with data/
+        run: node scripts/build-renovate.js && git diff --exit-code renovate/
       - name: Run the action on its own test fixture
         uses: ./
         with:
