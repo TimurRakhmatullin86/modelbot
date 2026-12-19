@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: TimurRakhmatullin86/modelbot@v0
         with: { mode: warn }   # or "pr" to open one PR with replacements</pre>
-<p>Or run once: <code>npx modelbot .</code></p>
+<p>Or run once: <code>npx github:TimurRakhmatullin86/modelbot .</code></p>
 
 <h2>Shutting down next</h2>
 <table>${head}${upcoming.map(row).join("\n")}</table>
@@ -74,7 +74,7 @@ jobs:
 <table id="prices"><tr><th>Model</th><th>Provider</th><th>Input</th><th>Output</th><th>Deprecation date</th></tr>
 ${priceRows}</table>
 
-<p class="lead" style="margin-top:32px">Open source: <a href="https://github.com/TimurRakhmatullin86/modelbot">modelbot</a> and <a href="https://github.com/TimurRakhmatullin86/llm-price">llm-price</a>. Prices from the public LiteLLM table; shutdown dates from provider deprecation pages. Found a mistake? Open an issue.</p>
+<p class="lead" style="margin-top:32px">Open source: <a href="https://github.com/TimurRakhmatullin86/modelbot">modelbot</a> and <a href="https://github.com/TimurRakhmatullin86/llm-price">llm-price</a> (<a href="https://timurrakhmatullin86.github.io/llm-price/">full price table, 5,000+ models</a>). Prices from the public LiteLLM table; shutdown dates from provider deprecation pages. Found a mistake? Open an issue.</p>
 <script>
 document.getElementById("q").addEventListener("input", (e) => {
   const q = e.target.value.toLowerCase();
