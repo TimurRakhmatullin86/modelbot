@@ -1,0 +1,75 @@
+# modelbot
+
+**Dependabot for LLMs.** modelbot finds retired and soon-to-retire AI model IDs in your code (OpenAI, Anthropic, Google) and hardcoded token prices that no longer match list prices. It tells you the shutdown date, links the provider's notice, and names the replacement. If you opt in, it opens one PR that swaps the IDs.
+
+It works next to Dependabot and Renovate. They update packages; modelbot updates the model strings and prices those tools don't look at.
+
+Shutdown calendar and price table: **https://timurrakhmatullin86.github.io/modelbot/**
+
+## Why
+
+- `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` shut down on **2027-01-14**. `claude-opus-4-5` follows on 2027-01-22.
+- `gemini-2.5-flash` and `gemini-2.5-pro` have been silently rerouted to other models, at other prices, since 2026-12-01.
+- A December 2026 scan of public GitHub found 967 active repos with 20+ stars that still call already-retired models in code.
+
+## GitHub Action
+
+```yaml
+# .github/workflows/modelbot.yml
+name: modelbot
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays
+permissions:
+  contents: write       # only needed for mode: pr
+  pull-requests: write  # only needed for mode: pr
+jobs:
+  modelbot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: TimurRakhmatullin86/modelbot@v0
+        with:
+          mode: warn       # warn (default) | pr
+          fail-on: none    # none (default) | deprecated | shutdown
+```
+
+- **`mode: warn`** adds inline annotations on the diff and a table to the job summary. Nothing in your repo changes.
+- **`mode: pr`** also opens one grouped PR, `Replace retired LLM model IDs`, and keeps updating it on later runs.
+- **Prices are never rewritten.** They are flagged with the current list price so you can decide.
+- Tests, fixtures, docs and model catalogs are reported as `(test/catalog)` and never edited.
+
+## CLI
+
+```sh
+npx modelbot .                 # list findings
+npx modelbot . --markdown      # report for a PR or issue
+npx modelbot . --json
+npx modelbot . --fix           # swap retired IDs in code (not tests, not prices)
+npx modelbot . --fail-on shutdown
+```
+
+Example:
+
+```
+src/app.py:5   gpt-3.5-turbo  shut down 2026-10-23  -> gpt-6-luna
+src/app.py:4   gpt-4o  shuts down 2027-01-14 (in 26 days)  -> gpt-6-luna
+src/app.py:8   price gpt-4o-mini output_cost_per_1k=0.0009  current 0.0006
+```
+
+## How it decides
+
+- A model ID counts only inside a string literal (or a YAML/TOML value), so comments and prose are skipped. `gpt-4o-transcribe` is not mistaken for `gpt-4o`.
+- Price checks look at keys like `input_cost_per_1k`, `output_price_per_million` or `prompt_cost_per_token` within a few lines of a known model ID, and compare against the right unit.
+- Data lives in [`data/deprecations.json`](data/deprecations.json) (shutdown dates, replacements, provider links) and [`data/prices.json`](data/prices.json) (USD per 1M tokens, from the public LiteLLM table, the same data [llm-price](https://github.com/TimurRakhmatullin86/llm-price) serves). Both files are plain JSON, so other tools can read them.
+
+Replacements are suggestions. A newer model can behave differently with your prompts, so review the PR and run your evals before merging.
+
+## Contributing
+
+A shutdown date is wrong or missing? Open a PR to `data/deprecations.json` with a link to the provider's notice.
+
+## License
+
+MIT

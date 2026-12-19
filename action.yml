@@ -1,0 +1,67 @@
+name: "modelbot: retired AI models and stale prices"
+description: "Like Dependabot, for LLMs. Flags retired or soon-retired model IDs and stale hardcoded token prices; optionally opens one PR with replacements."
+author: "Timur Rakhmatullin"
+branding:
+  icon: "cpu"
+  color: "purple"
+
+inputs:
+  mode:
+    description: "warn (default): annotations + job summary only. pr: also open one grouped PR that swaps retired model IDs. Prices are never rewritten."
+    default: "warn"
+  path:
+    description: "Directory to scan, relative to the repository root."
+    default: "."
+  fail-on:
+    description: "Fail the job when code (not tests/catalogs) uses a model with this status or worse: shutdown, deprecated, none."
+    default: "none"
+  token:
+    description: "Token used to push the branch and open the PR (mode: pr). Needs contents: write and pull-requests: write."
+    default: ${{ github.token }}
+
+outputs:
+  findings:
+    description: "Number of findings."
+    value: ${{ steps.scan.outputs.findings }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        MODELBOT: ${{ github.action_path }}/bin/modelbot.js
+      run: |
+        node "$MODELBOT" . --annotations --fail-on none
+        node "$MODELBOT" . --markdown --fail-on none >> "$GITHUB_STEP_SUMMARY"
+        echo "findings=$(node "$MODELBOT" . --json --fail-on none | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).length))')" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.mode == 'pr'
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        MODELBOT: ${{ github.action_path }}/bin/modelbot.js
+        GH_TOKEN: ${{ inputs.token }}
+        BASE: ${{ github.event.repository.default_branch }}
+      run: |
+        node "$MODELBOT" . --markdown --fix --fail-on none > "$RUNNER_TEMP/modelbot-pr.md"
+        if git diff --quiet; then echo "modelbot: nothing to change"; exit 0; fi
+        BRANCH=modelbot/model-updates
+        git config user.name "modelbot"
+        git config user.email "modelbot@users.noreply.github.com"
+        git checkout -B "$BRANCH"
+        git commit -am "chore(llm): replace retired model IDs (modelbot)"
+        git push --force origin "$BRANCH"
+        printf '\n\n---\nOpened by [modelbot](https://github.com/TimurRakhmatullin86/modelbot). Check that the replacement model fits your prompts before merging.\n' >> "$RUNNER_TEMP/modelbot-pr.md"
+        EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+        if [ -n "$EXISTING" ]; then
+          gh pr edit "$EXISTING" --body-file "$RUNNER_TEMP/modelbot-pr.md"
+        else
+          gh pr create --base "$BASE" --head "$BRANCH" --title "Replace retired LLM model IDs" --body-file "$RUNNER_TEMP/modelbot-pr.md"
+        fi
+
+    - if: inputs.fail-on != 'none'
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      run: node "${{ github.action_path }}/bin/modelbot.js" . --fail-on "${{ inputs.fail-on }}" > /dev/null
