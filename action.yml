@@ -1,5 +1,5 @@
 name: "modelbot: retired AI models and stale prices"
-description: "Like Dependabot, for LLMs. Flags retired or soon-retired model IDs and stale hardcoded token prices; optionally opens one PR with replacements."
+description: "Dependabot for LLMs: flags retired model IDs and stale hardcoded token prices in your code."
 author: "Timur Rakhmatullin"
 branding:
   icon: "cpu"
