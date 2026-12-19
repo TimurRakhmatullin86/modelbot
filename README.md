@@ -43,11 +43,11 @@ jobs:
 ## CLI
 
 ```sh
-npx modelbot .                 # list findings
-npx modelbot . --markdown      # report for a PR or issue
-npx modelbot . --json
-npx modelbot . --fix           # swap retired IDs in code (not tests, not prices)
-npx modelbot . --fail-on shutdown
+npx github:TimurRakhmatullin86/modelbot .                 # list findings
+npx github:TimurRakhmatullin86/modelbot . --markdown      # report for a PR or issue
+npx github:TimurRakhmatullin86/modelbot . --json
+npx github:TimurRakhmatullin86/modelbot . --fix           # swap retired IDs in code (not tests, not prices)
+npx github:TimurRakhmatullin86/modelbot . --fail-on shutdown
 ```
 
 Example:
