@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: TimurRakhmatullin86/modelbot@v0.1.0.1.0
+      - uses: TimurRakhmatullin86/modelbot@v0.1.0
         with:
           mode: warn       # warn (default) | pr
           fail-on: none    # none (default) | deprecated | shutdown
