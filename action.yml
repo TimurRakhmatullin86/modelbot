@@ -33,7 +33,7 @@ runs:
       env:
         MODELBOT: ${{ github.action_path }}/bin/modelbot.js
       run: |
-        node "$MODELBOT" . --annotations --fail-on none
+        node "$MODELBOT" . --annotations --prefix "${{ inputs.path }}" --fail-on none
         node "$MODELBOT" . --markdown --fail-on none >> "$GITHUB_STEP_SUMMARY"
         echo "findings=$(node "$MODELBOT" . --json --fail-on none | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).length))')" >> "$GITHUB_OUTPUT"
 
