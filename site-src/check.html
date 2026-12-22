@@ -109,7 +109,7 @@ async function check(input) {
   await loadModels();
   $("status").textContent = `Reading ${owner}/${repo}…`;
   const info = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
-  if (info.status === 403) throw new Error("GitHub's hourly limit for anonymous requests is used up in this browser. Try again later, or run: npx github:TimurRakhmatullin86/modelbot .");
+  if (info.status === 403) throw new Error("GitHub's hourly limit for anonymous requests is used up in this browser. Try again later, or run: npx modelbot .");
   if (!info.ok) throw new Error("Repo not found or not public.");
   const branch = (await info.json()).default_branch;
   const tree = await (await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`)).json();

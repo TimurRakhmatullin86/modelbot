@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: TimurRakhmatullin86/modelbot@v0.1.1
         with: { mode: warn }   # or "pr" to open one PR with replacements</pre>
-<p>Or run once: <code>npx github:TimurRakhmatullin86/modelbot .</code></p>
+<p>Or run once: <code>npx modelbot .</code></p>
 
 <h2>Shutting down next</h2>
 <table>${head}${upcoming.map(row).join("\n")}</table>
@@ -94,7 +94,7 @@ const llms = `# modelbot
 
 ## Install
 - GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.1\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
-- CLI: \`npx github:TimurRakhmatullin86/modelbot .\`
+- CLI: \`npx modelbot .\`
 - [Check a repo in the browser](https://timurrakhmatullin86.github.io/modelbot/check.html?repo=owner/repo): lists retired model IDs in any public GitHub repo, no install
 
 ## Data
