@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: TimurRakhmatullin86/modelbot@v0.1.0
+      - uses: TimurRakhmatullin86/modelbot@v0.1.1
         with:
           mode: warn       # warn (default) | pr
           fail-on: none    # none (default) | deprecated | shutdown
@@ -86,7 +86,7 @@ Replacements are suggestions. A newer model can behave differently with your pro
 - **Read-only by default.** In `mode: warn` the Action only reads your checkout and writes annotations and a job summary. It needs no write permissions: `permissions: contents: read` is enough.
 - Write access (`contents: write`, `pull-requests: write`) is needed only if you opt in to `mode: pr`. The PR goes to a branch, `modelbot/model-updates`, and never to your default branch.
 - No dependencies, no network calls and no telemetry at run time. Everything runs from the files in this repository: `bin/`, `src/` and `data/`, under 300 lines you can read.
-- Pin the Action to a full commit SHA for the strongest guarantee, for example `uses: TimurRakhmatullin86/modelbot@<commit-sha> # v0.1.0`. Dependabot keeps SHA pins up to date.
+- Pin the Action to a full commit SHA for the strongest guarantee, for example `uses: TimurRakhmatullin86/modelbot@<commit-sha> # v0.1.1`. Dependabot keeps SHA pins up to date.
 - Every workflow here uses SHA-pinned actions and least-privilege permissions. [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/TimurRakhmatullin86/modelbot) and CodeQL run on every push.
 - npm releases are published from GitHub Actions with [provenance](https://docs.npmjs.com/generating-provenance-statements). Check them with `npm audit signatures`.
 - Report a vulnerability: see [SECURITY.md](SECURITY.md).
