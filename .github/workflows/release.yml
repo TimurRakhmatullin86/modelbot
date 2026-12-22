@@ -1,6 +1,7 @@
 name: release
 # Publishes to npm with provenance (Sigstore) when a GitHub release is published.
-# Needs the NPM_TOKEN repository secret (an npm automation or granular token).
+# Uses npm trusted publishing (OIDC): no npm token is stored in this repo.
+# npm side: package Settings > Trusted publishing > GitHub Actions, workflow release.yml.
 on:
   release:
     types: [published]
@@ -17,9 +18,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24 # npm 11.5.1+ is required for trusted publishing
+          package-manager-cache: false
           registry-url: https://registry.npmjs.org
       - run: npm test
       - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
