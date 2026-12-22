@@ -31,7 +31,7 @@ const PREFIX = "(?:openai|anthropic|azure|azure_ai|bedrock|vertex_ai|gemini|open
 const MAX_FILES = 600, MAX_BYTES = 400000;
 const today = new Date().toISOString().slice(0, 10);
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let models;
 async function loadModels() {
@@ -131,7 +131,7 @@ function render(owner, repo, branch, hits, n, truncated) {
   const active = hits.filter((h) => !h.passive);
   $("status").textContent = `Scanned ${n} files${truncated ? " (large repo: first " + n + " code files only)" : ""}. ` +
     (active.length ? `${active.length} reference(s) in code, ${hits.length - active.length} in tests, docs or catalogs.` : hits.length ? `Only ${hits.length} reference(s) in tests, docs or catalogs.` : "No retired model IDs found.");
-  const blob = (h) => `https://github.com/${owner}/${repo}/blob/${encodeURIComponent(branch)}/${h.path}#L${h.line}`;
+  const blob = (h) => esc(`https://github.com/${owner}/${repo}/blob/${encodeURIComponent(branch)}/${h.path.split("/").map(encodeURIComponent).join("/")}#L${h.line}`);
   let html = "";
   if (hits.length) {
     html += `<table><tr><th>Where</th><th>Model</th><th>Status</th><th>Replacement</th></tr>` + hits.slice(0, 300).map((h) =>
@@ -145,7 +145,7 @@ function render(owner, repo, branch, hits, n, truncated) {
   const url = `https://github.com/${owner}/${repo}/new/${encodeURIComponent(branch)}?filename=.github/workflows/modelbot.yml&value=${encodeURIComponent(workflow())}`;
   html += `<h2>Keep it checked on every pull request</h2>
 <p>modelbot runs this check in CI, marks the lines in the PR diff, and warns before the next shutdown. It changes nothing unless you set <code>mode: pr</code>.</p>
-<p><a class="btn" href="${url}">Add the workflow to ${esc(owner)}/${esc(repo)}</a> <span class="muted">opens GitHub's editor with the file filled in; you review and commit</span></p>
+<p><a class="btn" href="${esc(url)}">Add the workflow to ${esc(owner)}/${esc(repo)}</a> <span class="muted">opens GitHub's editor with the file filled in; you review and commit</span></p>
 <pre>${esc(workflow())}</pre>`;
   $("out").innerHTML = html;
 }
