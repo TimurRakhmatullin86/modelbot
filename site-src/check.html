@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a GitHub repo for retired AI models · modelbot</title>
+<meta name="description" content="Paste a public GitHub repo and see which retired or soon-retired OpenAI, Anthropic and Google model IDs it still uses, with shutdown dates and replacements. Runs in your browser.">
+<style>
+:root{--fg:#1b1b1f;--muted:#666;--bg:#fff;--line:#e5e5ea;--soon:#b45309;--gone:#b91c1c;--accent:#6d28d9}
+@media (prefers-color-scheme:dark){:root{--fg:#ececf1;--muted:#a1a1aa;--bg:#111114;--line:#2a2a30;--soon:#f59e0b;--gone:#f87171;--accent:#a78bfa}}
+body{font:15px/1.5 system-ui,-apple-system,sans-serif;color:var(--fg);background:var(--bg);max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:28px;margin:0 0 4px}h2{margin-top:32px}p.lead{color:var(--muted);margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+code{font-size:13px}.soon{color:var(--soon);font-weight:600}.gone{color:var(--gone)}.muted{color:var(--muted)}
+a{color:var(--accent)}pre{background:var(--line);padding:12px;border-radius:8px;overflow:auto}
+input{padding:8px 10px;width:min(420px,100%);border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font-size:15px}
+button,.btn{padding:8px 14px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+#status{margin:12px 0}
+</style></head><body>
+<p><a href="./">← Shutdown calendar</a></p>
+<h1>Check a repo for retired AI models</h1>
+<p class="lead">Paste a public GitHub repo. Your browser reads its code straight from GitHub and lists model IDs that are already shut down or have a shutdown date, with the provider's replacement. Nothing is sent anywhere else.</p>
+<form id="f"><input id="repo" placeholder="owner/repo or https://github.com/owner/repo" autocomplete="off" required> <button>Check</button></form>
+<div id="status" class="muted"></div>
+<div id="out"></div>
+
+<script>
+"use strict";
+const EXT = /\.(py|js|mjs|cjs|ts|tsx|jsx|json|ya?ml|toml|go|rb|java|kt|rs|cs|php)$|\.env\.example$/i;
+const SKIP = /(^|\/)(node_modules|\.git|dist|build|vendor|\.venv|venv|__pycache__|\.next|coverage|site-packages)\//;
+const LOCK = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Cargo\.lock|uv\.lock)$/;
+const PASSIVE = /(^|\/)(tests?|__tests__|spec|fixtures?|docs?|examples?\/legacy|migrations?)(\/|$)|(\.test\.|\.spec\.|_test\.|test_)|CHANGELOG|(models?|pricing|prices?|catalog|registry)\.(json|ya?ml|py|ts|js)$/i;
+const PREFIX = "(?:openai|anthropic|azure|azure_ai|bedrock|vertex_ai|gemini|openrouter|vercel_ai_gateway|litellm_proxy|together_ai|groq|deepinfra|fireworks_ai)/";
+const MAX_FILES = 600, MAX_BYTES = 400000;
+const today = new Date().toISOString().slice(0, 10);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let models;
+async function loadModels() {
+  if (models) return models;
+  const d = await (await fetch("data/deprecations.json")).json();
+  models = d.models.map((m) => ({ ...m,
+    re: new RegExp(`(?:(?<![\\w.\\-/])|(?<=(?<![\\w.\\-])${PREFIX}))${m.pattern}(?![\\w.\\-])`, "g"),
+    full: new RegExp(`^(?:${m.pattern})$`) }));
+  return models;
+}
+
+function inString(line, idx, path) {
+  if (/\.(ya?ml|toml)$|\.env\.example$/i.test(path)) return true;
+  return ((line.slice(0, idx).match(/["'`]/g) || []).length) % 2 === 1;
+}
+
+function scanText(text, path) {
+  const hits = [];
+  const passive = PASSIVE.test(path);
+  text.split("\n").forEach((line, i) => {
+    for (const m of models) {
+      m.re.lastIndex = 0; let mm;
+      while ((mm = m.re.exec(line))) {
+        if (!inString(line, mm.index, path) || line.slice(0, mm.index).endsWith("ft:")) continue;
+        hits.push({ path, line: i + 1, m, passive });
+      }
+    }
+    const ft = /(?<![\w.\-])ft:([a-z0-9][a-z0-9.\-]*):[^"'`\s]*/gi; let f;
+    while ((f = ft.exec(line))) {
+      if (!inString(line, f.index, path)) continue;
+      const base = f[1].toLowerCase();
+      const m = models.find((x) => x.full.test(base) || x.full.test(base.replace(/-(\d{4}-\d{2}-\d{2}|\d{4})$/, "")));
+      if (m) hits.push({ path, line: i + 1, m, passive, ft: f[0] });
+    }
+  });
+  return hits;
+}
+
+function when(m) {
+  if (m.status === "rerouted") return `<span class="gone">rerouted since ${m.date}</span>`;
+  if (!m.date) return `<span class="gone">shut down</span>`;
+  const d = Math.round((Date.parse(m.date) - Date.parse(today)) / 864e5);
+  return d < 0 ? `<span class="gone">shut down ${m.date}</span>` : `<span class="soon">shuts down ${m.date} (in ${d} days)</span>`;
+}
+
+function workflow() {
+  return `name: modelbot
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays
+permissions:
+  contents: write       # only needed for mode: pr
+  pull-requests: write  # only needed for mode: pr
+jobs:
+  modelbot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: TimurRakhmatullin86/modelbot@v0.1.0
+        with:
+          mode: warn   # or "pr" to open one PR that swaps the IDs
+`;
+}
+
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); }));
+}
+
+async function check(input) {
+  const m = input.trim().replace(/\.git$/, "").match(/(?:github\.com\/)?([\w.-]+)\/([\w.-]+)/);
+  if (!m) throw new Error("Enter a repo as owner/repo.");
+  const [owner, repo] = [m[1], m[2]];
+  await loadModels();
+  $("status").textContent = `Reading ${owner}/${repo}…`;
+  const info = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
+  if (info.status === 403) throw new Error("GitHub's hourly limit for anonymous requests is used up in this browser. Try again later, or run: npx github:TimurRakhmatullin86/modelbot .");
+  if (!info.ok) throw new Error("Repo not found or not public.");
+  const branch = (await info.json()).default_branch;
+  const tree = await (await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`)).json();
+  let files = (tree.tree || []).filter((t) => t.type === "blob" && t.size < MAX_BYTES && EXT.test(t.path) && !SKIP.test(t.path) && !LOCK.test(t.path));
+  files.sort((a, b) => PASSIVE.test(a.path) - PASSIVE.test(b.path));
+  const truncated = files.length > MAX_FILES || tree.truncated;
+  files = files.slice(0, MAX_FILES);
+  const hits = []; let done = 0;
+  await pool(files, 12, async (f) => {
+    const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${f.path.split("/").map(encodeURIComponent).join("/")}`);
+    if (r.ok) hits.push(...scanText(await r.text(), f.path));
+    $("status").textContent = `Scanned ${++done} of ${files.length} files…`;
+  });
+  render(owner, repo, branch, hits, files.length, truncated);
+}
+
+function render(owner, repo, branch, hits, n, truncated) {
+  hits.sort((a, b) => a.passive - b.passive || a.path.localeCompare(b.path) || a.line - b.line);
+  const active = hits.filter((h) => !h.passive);
+  $("status").textContent = `Scanned ${n} files${truncated ? " (large repo: first " + n + " code files only)" : ""}. ` +
+    (active.length ? `${active.length} reference(s) in code, ${hits.length - active.length} in tests, docs or catalogs.` : hits.length ? `Only ${hits.length} reference(s) in tests, docs or catalogs.` : "No retired model IDs found.");
+  const blob = (h) => `https://github.com/${owner}/${repo}/blob/${encodeURIComponent(branch)}/${h.path}#L${h.line}`;
+  let html = "";
+  if (hits.length) {
+    html += `<table><tr><th>Where</th><th>Model</th><th>Status</th><th>Replacement</th></tr>` + hits.slice(0, 300).map((h) =>
+      `<tr><td><a href="${blob(h)}">${esc(h.path)}:${h.line}</a>${h.passive ? ' <span class="muted">(test/doc/catalog)</span>' : ""}</td>` +
+      `<td><code>${esc(h.ft || h.m.id)}</code>${h.ft ? `<br><span class="muted">fine-tuned on ${esc(h.m.id)}</span>` : ""}</td>` +
+      `<td><a href="${esc(h.m.source)}">${when(h.m)}</a></td>` +
+      `<td>${h.ft ? "retrain on " : ""}<code>${esc(h.m.replacement || "-")}</code></td></tr>`).join("") + `</table>`;
+    if (hits.length > 300) html += `<p class="muted">+${hits.length - 300} more.</p>`;
+    html += `<p class="muted">Newer models can reject parameters older ones accepted (Claude 4.7 and later reject a non-default <code>temperature</code>; GPT-6 models reject it unless reasoning effort is <code>none</code>), so test before you switch.</p>`;
+  }
+  const url = `https://github.com/${owner}/${repo}/new/${encodeURIComponent(branch)}?filename=.github/workflows/modelbot.yml&value=${encodeURIComponent(workflow())}`;
+  html += `<h2>Keep it checked on every pull request</h2>
+<p>modelbot runs this check in CI, marks the lines in the PR diff, and warns before the next shutdown. It changes nothing unless you set <code>mode: pr</code>.</p>
+<p><a class="btn" href="${url}">Add the workflow to ${esc(owner)}/${esc(repo)}</a> <span class="muted">opens GitHub's editor with the file filled in; you review and commit</span></p>
+<pre>${esc(workflow())}</pre>`;
+  $("out").innerHTML = html;
+}
+
+$("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("out").innerHTML = "";
+  const v = $("repo").value;
+  history.replaceState(null, "", "?repo=" + encodeURIComponent(v.trim()));
+  check(v).catch((err) => { $("status").textContent = err.message; });
+});
+const q = new URLSearchParams(location.search).get("repo");
+if (q) { $("repo").value = q; $("f").requestSubmit(); }
+</script>
+</body></html>

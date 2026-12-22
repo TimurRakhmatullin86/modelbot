@@ -51,6 +51,7 @@ input{padding:6px 10px;width:260px;border:1px solid var(--line);border-radius:6p
 <p class="lead">Which models stop working next, what to switch to, and what it costs. Updated ${esc(today)}. Data: <a href="data/deprecations.json">deprecations.json</a>, <a href="data/prices.json">prices.json</a>.</p>
 
 <h2>Find these in your repo automatically</h2>
+<p><strong><a href="check.html">Check a GitHub repo now</a></strong>: paste owner/repo and see every retired model ID it still uses. Runs in your browser.</p>
 <p><a href="https://github.com/marketplace/actions/modelbot-retired-ai-models-and-stale-prices">Install modelbot from the GitHub Marketplace</a>. Free, open source, read-only by default.</p>
 <pre>name: modelbot
 on: { schedule: [{ cron: "0 6 * * 1" }], pull_request: {} }
@@ -94,6 +95,7 @@ const llms = `# modelbot
 ## Install
 - GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.0\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
 - CLI: \`npx github:TimurRakhmatullin86/modelbot .\`
+- [Check a repo in the browser](https://timurrakhmatullin86.github.io/modelbot/check.html?repo=owner/repo): lists retired model IDs in any public GitHub repo, no install
 
 ## Data
 - [Shutdown calendar](https://timurrakhmatullin86.github.io/modelbot/): upcoming and past LLM model shutdowns with replacements
@@ -109,5 +111,7 @@ ${upcoming.map((m) => `- ${m.id} (${m.provider}): ${m.date}, replace with ${m.re
 - [Census method](https://github.com/TimurRakhmatullin86/modelbot/blob/main/docs/census.md)
 `;
 fs.writeFileSync(path.join(root, "site", "llms.txt"), llms);
+// Static pages kept in site-src/ (site/ is generated and not committed).
+for (const f of fs.readdirSync(path.join(root, "site-src"))) fs.copyFileSync(path.join(root, "site-src", f), path.join(root, "site", f));
 for (const f of ["deprecations.json", "prices.json"]) fs.copyFileSync(path.join(root, "data", f), path.join(root, "site", "data", f));
 console.log(`site/index.html: ${upcoming.length} upcoming, ${past.length} past, price rows: ${priceRows.split("\n").length}`);
