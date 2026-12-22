@@ -20,14 +20,15 @@ function markdown(findings, { today, mode = "warn" } = {}) {
     out.push("| Model | Status | Replacement | Where |", "|---|---|---|---|");
     const grouped = new Map();
     for (const f of models) {
-      if (!grouped.has(f.model.id)) grouped.set(f.model.id, []);
-      grouped.get(f.model.id).push(f);
+      const key = f.fineTuned ? `${f.model.id} (fine-tuned)` : f.model.id;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(f);
     }
     for (const [id, list] of grouped) {
       const m = list[0].model;
       const where = list.slice(0, 5).map((f) => `\`${f.file}:${f.line}\`${f.passive ? " (test/catalog)" : ""}`).join("<br>") +
         (list.length > 5 ? `<br>+${list.length - 5} more` : "");
-      out.push(`| \`${id}\` | [${when(m, today)}](${m.source}) | \`${m.replacement || "-"}\` | ${where} |`);
+      out.push(`| \`${id}\` | [${when(m, today)}](${m.source}) | ${list[0].fineTuned ? `retrain on \`${m.replacement || "a current model"}\`` : `\`${m.replacement || "-"}\``} | ${where} |`);
     }
     out.push("");
   }

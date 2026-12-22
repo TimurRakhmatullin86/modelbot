@@ -51,3 +51,31 @@ test("every deprecation entry has a replacement priced in the data", () => {
     assert.ok(prices[m.replacement], `replacement ${m.replacement} for ${m.id} missing from prices.json`);
   }
 });
+
+test("flags fine-tuned IDs on retired bases but never rewrites them", () => {
+  const ft = scan(FIXTURE, { today }).filter((x) => x.file === "src/finetune.py");
+  assert.deepEqual(ft.map((x) => [x.line, x.model.id, x.fineTuned, x.fixable]), [
+    [1, "gpt-4o-mini", true, false],
+    [2, "gpt-3.5-turbo", true, false],
+  ]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-ft-"));
+  fs.cpSync(FIXTURE, dir, { recursive: true });
+  const before = fs.readFileSync(path.join(dir, "src/finetune.py"), "utf8");
+  applyFixes(dir, scan(dir, { today }));
+  assert.equal(fs.readFileSync(path.join(dir, "src/finetune.py"), "utf8"), before);
+});
+
+test("matches LiteLLM provider prefixes but not URL paths", () => {
+  const f = scan(FIXTURE, { today }).filter((x) => x.file === "src/litellm.yaml");
+  assert.deepEqual(f.map((x) => [x.line, x.model.id]), [
+    [4, "claude-3-5-haiku-latest"],
+    [7, "claude-3-5-haiku-20241022"],
+  ]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-prefix-"));
+  fs.cpSync(FIXTURE, dir, { recursive: true });
+  applyFixes(dir, scan(dir, { today }));
+  const out = fs.readFileSync(path.join(dir, "src/litellm.yaml"), "utf8");
+  assert.match(out, /model: anthropic\/claude-haiku-4-5-20251001\n/);
+  assert.match(out, /vercel_ai_gateway\/anthropic\/claude-haiku-4-5-20251001/);
+  assert.match(out, /models\/gpt-4o$/m);
+});
