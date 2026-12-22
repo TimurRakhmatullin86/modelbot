@@ -207,6 +207,15 @@
   },
   {
    "provider": "anthropic",
+   "id": "claude-3-opus-latest",
+   "pattern": "claude-3-opus-latest",
+   "status": "shutdown",
+   "replacement": "claude-opus-4-8",
+   "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "date": "2026-01-05"
+  },
+  {
+   "provider": "anthropic",
    "id": "claude-3-sonnet-20240229",
    "pattern": "claude-3-sonnet-20240229",
    "status": "shutdown",
@@ -234,8 +243,26 @@
   },
   {
    "provider": "anthropic",
+   "id": "claude-3-5-haiku-latest",
+   "pattern": "claude-3-5-haiku-latest",
+   "status": "shutdown",
+   "replacement": "claude-haiku-4-5-20251001",
+   "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "date": "2026-02-19"
+  },
+  {
+   "provider": "anthropic",
    "id": "claude-3-7-sonnet-20250219",
    "pattern": "claude-3-7-sonnet-20250219",
+   "status": "shutdown",
+   "replacement": "claude-sonnet-5-5",
+   "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "date": "2026-02-19"
+  },
+  {
+   "provider": "anthropic",
+   "id": "claude-3-7-sonnet-latest",
+   "pattern": "claude-3-7-sonnet-latest",
    "status": "shutdown",
    "replacement": "claude-sonnet-5-5",
    "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",

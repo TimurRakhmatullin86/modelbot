@@ -13,9 +13,12 @@ const LOCKFILES = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|C
 // Files where an old ID is often legitimate: catalogs, price tables, tests, changelogs, docs.
 const PASSIVE_PATH = /(^|\/)(tests?|__tests__|spec|fixtures?|docs?|examples?\/legacy|migrations?)(\/|$)|(\.test\.|\.spec\.|_test\.|test_)|CHANGELOG|(models?|pricing|prices?|catalog|registry)\.(json|ya?ml|py|ts|js)$/i;
 
+// LiteLLM-style provider prefixes ("anthropic/claude-3-5-haiku-latest"). Other slashes are
+// skipped so URL and file paths that happen to contain a model name are not reported.
+const PROVIDER_PREFIX = "(?:openai|anthropic|azure|azure_ai|bedrock|vertex_ai|gemini|openrouter|vercel_ai_gateway|litellm_proxy|together_ai|groq|deepinfra|fireworks_ai)/";
 const compiled = deprecations.models.map((m) => ({
   ...m,
-  re: new RegExp(`(?<![\\w.\\-/])${m.pattern}(?![\\w.\\-])`, "g"),
+  re: new RegExp(`(?:(?<![\\w.\\-/])|(?<=(?<![\\w.\\-])${PROVIDER_PREFIX}))${m.pattern}(?![\\w.\\-])`, "g"),
 }));
 
 // Fine-tuned IDs such as "ft:gpt-4o-mini-2024-07-18:org::abc123" stop working when their

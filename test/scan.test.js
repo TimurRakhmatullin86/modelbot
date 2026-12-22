@@ -64,3 +64,18 @@ test("flags fine-tuned IDs on retired bases but never rewrites them", () => {
   applyFixes(dir, scan(dir, { today }));
   assert.equal(fs.readFileSync(path.join(dir, "src/finetune.py"), "utf8"), before);
 });
+
+test("matches LiteLLM provider prefixes but not URL paths", () => {
+  const f = scan(FIXTURE, { today }).filter((x) => x.file === "src/litellm.yaml");
+  assert.deepEqual(f.map((x) => [x.line, x.model.id]), [
+    [4, "claude-3-5-haiku-latest"],
+    [7, "claude-3-5-haiku-20241022"],
+  ]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-prefix-"));
+  fs.cpSync(FIXTURE, dir, { recursive: true });
+  applyFixes(dir, scan(dir, { today }));
+  const out = fs.readFileSync(path.join(dir, "src/litellm.yaml"), "utf8");
+  assert.match(out, /model: anthropic\/claude-haiku-4-5-20251001\n/);
+  assert.match(out, /vercel_ai_gateway\/anthropic\/claude-haiku-4-5-20251001/);
+  assert.match(out, /models\/gpt-4o$/m);
+});
