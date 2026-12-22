@@ -51,3 +51,16 @@ test("every deprecation entry has a replacement priced in the data", () => {
     assert.ok(prices[m.replacement], `replacement ${m.replacement} for ${m.id} missing from prices.json`);
   }
 });
+
+test("flags fine-tuned IDs on retired bases but never rewrites them", () => {
+  const ft = scan(FIXTURE, { today }).filter((x) => x.file === "src/finetune.py");
+  assert.deepEqual(ft.map((x) => [x.line, x.model.id, x.fineTuned, x.fixable]), [
+    [1, "gpt-4o-mini", true, false],
+    [2, "gpt-3.5-turbo", true, false],
+  ]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-ft-"));
+  fs.cpSync(FIXTURE, dir, { recursive: true });
+  const before = fs.readFileSync(path.join(dir, "src/finetune.py"), "utf8");
+  applyFixes(dir, scan(dir, { today }));
+  assert.equal(fs.readFileSync(path.join(dir, "src/finetune.py"), "utf8"), before);
+});
