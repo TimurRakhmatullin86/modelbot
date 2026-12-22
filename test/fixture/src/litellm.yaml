@@ -1,0 +1,8 @@
+model_list:
+  - model_name: claude-3.5-haiku
+    litellm_params:
+      model: anthropic/claude-3-5-haiku-latest
+  - model_name: fast
+    litellm_params:
+      model: vercel_ai_gateway/anthropic/claude-3-5-haiku-20241022
+docs: https://example.com/models/gpt-4o

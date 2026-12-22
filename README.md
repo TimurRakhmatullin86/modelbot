@@ -40,6 +40,7 @@ jobs:
 - **`mode: warn`** adds inline annotations on the diff and a table to the job summary. Nothing in your repo changes.
 - **`mode: pr`** also opens one grouped PR, `Replace retired LLM model IDs`, and keeps updating it on later runs.
 - **Prices are never rewritten.** They are flagged with the current list price so you can decide.
+- **Fine-tuned models are flagged, never rewritten.** An ID like `ft:gpt-4o-mini-2024-07-18:org::abc` stops working when its base model shuts down, but swapping in a new base would drop the fine-tune, so modelbot only warns and suggests a base to retrain on.
 - Tests, fixtures, docs and model catalogs are reported as `(test/catalog)` and never edited.
 
 ## CLI

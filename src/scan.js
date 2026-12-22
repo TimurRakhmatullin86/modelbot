@@ -13,10 +13,28 @@ const LOCKFILES = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|C
 // Files where an old ID is often legitimate: catalogs, price tables, tests, changelogs, docs.
 const PASSIVE_PATH = /(^|\/)(tests?|__tests__|spec|fixtures?|docs?|examples?\/legacy|migrations?)(\/|$)|(\.test\.|\.spec\.|_test\.|test_)|CHANGELOG|(models?|pricing|prices?|catalog|registry)\.(json|ya?ml|py|ts|js)$/i;
 
+// LiteLLM-style provider prefixes ("anthropic/claude-3-5-haiku-latest"). Other slashes are
+// skipped so URL and file paths that happen to contain a model name are not reported.
+const PROVIDER_PREFIX = "(?:openai|anthropic|azure|azure_ai|bedrock|vertex_ai|gemini|openrouter|vercel_ai_gateway|litellm_proxy|together_ai|groq|deepinfra|fireworks_ai)/";
 const compiled = deprecations.models.map((m) => ({
   ...m,
-  re: new RegExp(`(?<![\\w.\\-/])${m.pattern}(?![\\w.\\-])`, "g"),
+  re: new RegExp(`(?:(?<![\\w.\\-/])|(?<=(?<![\\w.\\-])${PROVIDER_PREFIX}))${m.pattern}(?![\\w.\\-])`, "g"),
 }));
+
+// Fine-tuned IDs such as "ft:gpt-4o-mini-2024-07-18:org::abc123" stop working when their
+// base model is shut down. They are reported but never rewritten: swapping in the base
+// model's replacement would silently drop the fine-tune.
+const FT_RE = /(?<![\w.\-])ft:([a-z0-9][a-z0-9.\-]*):[^"'`\s]*/gi;
+const DATE_SUFFIX = /-(\d{4}-\d{2}-\d{2}|\d{4})$/;
+const anchored = compiled.map((m) => ({ m, re: new RegExp(`^(?:${m.pattern})$`) }));
+
+function baseModel(base) {
+  for (const b of [base, base.replace(DATE_SUFFIX, "")]) {
+    const hit = anchored.find((a) => a.re.test(b));
+    if (hit) return hit.m;
+  }
+  return null;
+}
 
 function walk(root, out = []) {
   for (const ent of fs.readdirSync(root, { withFileTypes: true })) {
@@ -76,11 +94,19 @@ function scanFile(file, root, today) {
       let mm;
       while ((mm = m.re.exec(line))) {
         if (!inStringContext(line, mm.index, ext)) continue;
+        if (line.slice(0, mm.index).endsWith("ft:")) continue; // handled below
         findings.push({
           kind: "model", file: rel, line: i + 1, match: mm[0], model: m, passive,
           fixable: !passive && Boolean(m.replacement),
         });
       }
+    }
+    FT_RE.lastIndex = 0;
+    let ft;
+    while ((ft = FT_RE.exec(line))) {
+      if (!inStringContext(line, ft.index, ext)) continue;
+      const m = baseModel(ft[1].toLowerCase());
+      if (m) findings.push({ kind: "model", file: rel, line: i + 1, match: ft[0], model: m, passive, fineTuned: true, fixable: false });
     }
     const idMatch = line.match(/["']([a-z0-9][a-z0-9.\-:]{2,60})["']/i);
     if (idMatch && prices[idMatch[1]]) lastModel = { id: idMatch[1], line: i };

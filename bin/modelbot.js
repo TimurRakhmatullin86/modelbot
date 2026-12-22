@@ -32,7 +32,7 @@ const findings = scan(root, { today });
 if (flag("--json")) {
   const plain = findings.map(({ model, ...f }) =>
     f.kind === "model"
-      ? { ...f, model: model.id, status: model.status, date: model.date, replacement: model.replacement, source: model.source }
+      ? { ...f, model: model.id, fineTuned: Boolean(f.fineTuned), status: model.status, date: model.date, replacement: model.replacement, source: model.source }
       : { ...f, model });
   console.log(JSON.stringify(plain, null, 2));
 } else if (flag("--annotations")) {
@@ -40,7 +40,9 @@ if (flag("--json")) {
   for (const f of findings) {
     if (f.passive) continue;
     const msg = f.kind === "model"
-      ? `${f.model.id} ${when(f.model, today)}. Replacement: ${f.model.replacement}. Source: ${f.model.source}`
+      ? (f.fineTuned
+        ? `Fine-tuned model ${f.match} is built on ${f.model.id}, which ${when(f.model, today)}. It stops working with its base model; retrain on a current base (for example ${f.model.replacement}, if it supports fine-tuning). Source: ${f.model.source}`
+        : `${f.model.id} ${when(f.model, today)}. Replacement: ${f.model.replacement}. Source: ${f.model.source}`)
       : `Hardcoded price for ${f.model} (${f.key}=${f.found}) differs from current list price ${f.expected ?? f.current + " per 1M tokens"}`;
     const level = f.kind === "model" && f.model.status !== "deprecated" ? "error" : "warning";
     const file = path.posix.join(opt("--prefix", "."), f.file);
@@ -51,7 +53,7 @@ if (flag("--json")) {
 } else {
   for (const f of findings) {
     if (f.kind === "model") {
-      console.log(`${f.file}:${f.line}  ${f.model.id}  ${when(f.model, today)}  -> ${f.model.replacement}${f.passive ? "  (test/catalog)" : ""}`);
+      console.log(`${f.file}:${f.line}  ${f.fineTuned ? `${f.match} (fine-tuned on ${f.model.id})` : f.model.id}  ${when(f.model, today)}  -> ${f.fineTuned ? `retrain on ${f.model.replacement}` : f.model.replacement}${f.passive ? "  (test/catalog)" : ""}`);
     } else {
       console.log(`${f.file}:${f.line}  price ${f.model} ${f.key}=${f.found}  current ${f.expected ?? f.current + " per 1M"}`);
     }
