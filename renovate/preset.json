@@ -28,7 +28,7 @@
         "/(^|/)\\.env\\.example$/"
       ],
       "matchStrings": [
-        "\"(?<depName>claude-3-5-sonnet-20241022|claude-3-5-sonnet-20240620|claude-3-7-sonnet-20250219|claude-sonnet-4-5-20250929|claude-3-5-haiku-20241022|claude-3-5-sonnet-latest|claude-3-sonnet-20240229|claude-3-7-sonnet-latest|claude-sonnet-4-20250514|claude-opus-4-1-20250805|claude-opus-4-5-20251101|claude-3-haiku-20240307|claude-3-5-haiku-latest|claude-3-opus-20240229|claude-opus-4-20250514|gpt-4-vision-preview|claude-3-opus-latest|gpt-4-1106-preview|gpt-4-0125-preview|text-embedding-004|gpt-4o-2024-05-13|gemini-1\\.5-flash|gemini-2\\.0-flash|gemini-2\\.5-flash|text-davinci-003|gpt-4\\.5-preview|gemini-1\\.5-pro|gemini-2\\.5-pro|gpt-3\\.5-turbo|gpt-4\\.1-mini|gpt-4-turbo|gpt-4o-mini|claude-2\\.1|o1-preview|gpt-5-mini|gemini-pro|gpt-5-nano|gpt-4-32k|gpt-4\\.1|o1-mini|o3-mini|o4-mini|gpt-4o|gpt-4|gpt-5)\""
+        "\"(?<depName>claude-3-5-sonnet-20241022|claude-3-5-sonnet-20240620|claude-3-7-sonnet-20250219|claude-sonnet-4-5-20250929|claude-3-5-haiku-20241022|gpt-4\\.1-mini-2025-04-14|claude-3-5-sonnet-latest|claude-3-sonnet-20240229|claude-3-7-sonnet-latest|claude-sonnet-4-20250514|claude-opus-4-1-20250805|claude-opus-4-5-20251101|claude-3-haiku-20240307|claude-3-5-haiku-latest|gpt-4-turbo-2024-04-09|gpt-4o-mini-2024-07-18|claude-3-opus-20240229|claude-opus-4-20250514|gpt-5-mini-2025-08-07|gpt-5-nano-2025-08-07|gpt-4-vision-preview|claude-3-opus-latest|gpt-3\\.5-turbo-0125|gpt-4\\.1-2025-04-14|gpt-4-1106-preview|gpt-4-0125-preview|o3-mini-2025-01-31|o4-mini-2025-04-16|text-embedding-004|gpt-4o-2024-05-13|gpt-4o-2024-08-06|gpt-4o-2024-11-20|gemini-1\\.5-flash|gemini-2\\.0-flash|gemini-2\\.5-flash|text-davinci-003|gpt-4\\.5-preview|gpt-5-2025-08-07|gemini-1\\.5-pro|gemini-2\\.5-pro|gpt-3\\.5-turbo|gpt-4\\.1-mini|gpt-4-turbo|gpt-4o-mini|claude-2\\.1|gpt-4-0613|o1-preview|gpt-5-mini|gemini-pro|gpt-5-nano|gpt-4-32k|gpt-4\\.1|o1-mini|o3-mini|o4-mini|gpt-4o|gpt-4|gpt-5)\""
       ],
       "datasourceTemplate": "custom.llm-models",
       "currentValueTemplate": "1.0.0",
@@ -44,7 +44,7 @@
         "/(^|/)\\.env\\.example$/"
       ],
       "matchStrings": [
-        "'(?<depName>claude-3-5-sonnet-20241022|claude-3-5-sonnet-20240620|claude-3-7-sonnet-20250219|claude-sonnet-4-5-20250929|claude-3-5-haiku-20241022|claude-3-5-sonnet-latest|claude-3-sonnet-20240229|claude-3-7-sonnet-latest|claude-sonnet-4-20250514|claude-opus-4-1-20250805|claude-opus-4-5-20251101|claude-3-haiku-20240307|claude-3-5-haiku-latest|claude-3-opus-20240229|claude-opus-4-20250514|gpt-4-vision-preview|claude-3-opus-latest|gpt-4-1106-preview|gpt-4-0125-preview|text-embedding-004|gpt-4o-2024-05-13|gemini-1\\.5-flash|gemini-2\\.0-flash|gemini-2\\.5-flash|text-davinci-003|gpt-4\\.5-preview|gemini-1\\.5-pro|gemini-2\\.5-pro|gpt-3\\.5-turbo|gpt-4\\.1-mini|gpt-4-turbo|gpt-4o-mini|claude-2\\.1|o1-preview|gpt-5-mini|gemini-pro|gpt-5-nano|gpt-4-32k|gpt-4\\.1|o1-mini|o3-mini|o4-mini|gpt-4o|gpt-4|gpt-5)'"
+        "'(?<depName>claude-3-5-sonnet-20241022|claude-3-5-sonnet-20240620|claude-3-7-sonnet-20250219|claude-sonnet-4-5-20250929|claude-3-5-haiku-20241022|gpt-4\\.1-mini-2025-04-14|claude-3-5-sonnet-latest|claude-3-sonnet-20240229|claude-3-7-sonnet-latest|claude-sonnet-4-20250514|claude-opus-4-1-20250805|claude-opus-4-5-20251101|claude-3-haiku-20240307|claude-3-5-haiku-latest|gpt-4-turbo-2024-04-09|gpt-4o-mini-2024-07-18|claude-3-opus-20240229|claude-opus-4-20250514|gpt-5-mini-2025-08-07|gpt-5-nano-2025-08-07|gpt-4-vision-preview|claude-3-opus-latest|gpt-3\\.5-turbo-0125|gpt-4\\.1-2025-04-14|gpt-4-1106-preview|gpt-4-0125-preview|o3-mini-2025-01-31|o4-mini-2025-04-16|text-embedding-004|gpt-4o-2024-05-13|gpt-4o-2024-08-06|gpt-4o-2024-11-20|gemini-1\\.5-flash|gemini-2\\.0-flash|gemini-2\\.5-flash|text-davinci-003|gpt-4\\.5-preview|gpt-5-2025-08-07|gemini-1\\.5-pro|gemini-2\\.5-pro|gpt-3\\.5-turbo|gpt-4\\.1-mini|gpt-4-turbo|gpt-4o-mini|claude-2\\.1|gpt-4-0613|o1-preview|gpt-5-mini|gemini-pro|gpt-5-nano|gpt-4-32k|gpt-4\\.1|o1-mini|o3-mini|o4-mini|gpt-4o|gpt-4|gpt-5)'"
       ],
       "datasourceTemplate": "custom.llm-models",
       "currentValueTemplate": "1.0.0",
@@ -58,7 +58,7 @@
         "/\\.ya?ml$/"
       ],
       "matchStrings": [
-        "(?<prefix>:[ \\t]+)(?<depName>claude-3-5-sonnet-20241022|claude-3-5-sonnet-20240620|claude-3-7-sonnet-20250219|claude-sonnet-4-5-20250929|claude-3-5-haiku-20241022|claude-3-5-sonnet-latest|claude-3-sonnet-20240229|claude-3-7-sonnet-latest|claude-sonnet-4-20250514|claude-opus-4-1-20250805|claude-opus-4-5-20251101|claude-3-haiku-20240307|claude-3-5-haiku-latest|claude-3-opus-20240229|claude-opus-4-20250514|gpt-4-vision-preview|claude-3-opus-latest|gpt-4-1106-preview|gpt-4-0125-preview|text-embedding-004|gpt-4o-2024-05-13|gemini-1\\.5-flash|gemini-2\\.0-flash|gemini-2\\.5-flash|text-davinci-003|gpt-4\\.5-preview|gemini-1\\.5-pro|gemini-2\\.5-pro|gpt-3\\.5-turbo|gpt-4\\.1-mini|gpt-4-turbo|gpt-4o-mini|claude-2\\.1|o1-preview|gpt-5-mini|gemini-pro|gpt-5-nano|gpt-4-32k|gpt-4\\.1|o1-mini|o3-mini|o4-mini|gpt-4o|gpt-4|gpt-5)(?<suffix>[ \\t]*(?:#[^\\n]*)?(?:\\r?\\n|$))"
+        "(?<prefix>:[ \\t]+)(?<depName>claude-3-5-sonnet-20241022|claude-3-5-sonnet-20240620|claude-3-7-sonnet-20250219|claude-sonnet-4-5-20250929|claude-3-5-haiku-20241022|gpt-4\\.1-mini-2025-04-14|claude-3-5-sonnet-latest|claude-3-sonnet-20240229|claude-3-7-sonnet-latest|claude-sonnet-4-20250514|claude-opus-4-1-20250805|claude-opus-4-5-20251101|claude-3-haiku-20240307|claude-3-5-haiku-latest|gpt-4-turbo-2024-04-09|gpt-4o-mini-2024-07-18|claude-3-opus-20240229|claude-opus-4-20250514|gpt-5-mini-2025-08-07|gpt-5-nano-2025-08-07|gpt-4-vision-preview|claude-3-opus-latest|gpt-3\\.5-turbo-0125|gpt-4\\.1-2025-04-14|gpt-4-1106-preview|gpt-4-0125-preview|o3-mini-2025-01-31|o4-mini-2025-04-16|text-embedding-004|gpt-4o-2024-05-13|gpt-4o-2024-08-06|gpt-4o-2024-11-20|gemini-1\\.5-flash|gemini-2\\.0-flash|gemini-2\\.5-flash|text-davinci-003|gpt-4\\.5-preview|gpt-5-2025-08-07|gemini-1\\.5-pro|gemini-2\\.5-pro|gpt-3\\.5-turbo|gpt-4\\.1-mini|gpt-4-turbo|gpt-4o-mini|claude-2\\.1|gpt-4-0613|o1-preview|gpt-5-mini|gemini-pro|gpt-5-nano|gpt-4-32k|gpt-4\\.1|o1-mini|o3-mini|o4-mini|gpt-4o|gpt-4|gpt-5)(?<suffix>[ \\t]*(?:#[^\\n]*)?(?:\\r?\\n|$))"
       ],
       "datasourceTemplate": "custom.llm-models",
       "currentValueTemplate": "1.0.0",
@@ -84,7 +84,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-3.5-turbo"
+        "gpt-3.5-turbo",
+        "gpt-3.5-turbo-0125"
       ],
       "replacementName": "gpt-5.6-terra",
       "replacementVersion": "1.0.0"
@@ -95,7 +96,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-4"
+        "gpt-4",
+        "gpt-4-0613"
       ],
       "replacementName": "gpt-5.6-sol",
       "replacementVersion": "1.0.0"
@@ -106,7 +108,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-4-turbo"
+        "gpt-4-turbo",
+        "gpt-4-turbo-2024-04-09"
       ],
       "replacementName": "gpt-5.6-sol",
       "replacementVersion": "1.0.0"
@@ -205,7 +208,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "o3-mini"
+        "o3-mini",
+        "o3-mini-2025-01-31"
       ],
       "replacementName": "gpt-5.6-sol",
       "replacementVersion": "1.0.0"
@@ -216,7 +220,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "o4-mini"
+        "o4-mini",
+        "o4-mini-2025-04-16"
       ],
       "replacementName": "gpt-5.6-terra",
       "replacementVersion": "1.0.0"
@@ -238,7 +243,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-5-mini"
+        "gpt-5-mini",
+        "gpt-5-mini-2025-08-07"
       ],
       "replacementName": "gpt-6.1-terra",
       "replacementVersion": "1.0.0"
@@ -249,7 +255,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-4o-mini"
+        "gpt-4o-mini",
+        "gpt-4o-mini-2024-07-18"
       ],
       "replacementName": "gpt-6-luna",
       "replacementVersion": "1.0.0"
@@ -260,7 +267,9 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-4o"
+        "gpt-4o",
+        "gpt-4o-2024-08-06",
+        "gpt-4o-2024-11-20"
       ],
       "replacementName": "gpt-6-luna",
       "replacementVersion": "1.0.0"
@@ -271,7 +280,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-4.1-mini"
+        "gpt-4.1-mini",
+        "gpt-4.1-mini-2025-04-14"
       ],
       "replacementName": "gpt-6-luna",
       "replacementVersion": "1.0.0"
@@ -546,7 +556,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-4.1"
+        "gpt-4.1",
+        "gpt-4.1-2025-04-14"
       ],
       "replacementName": "gpt-6-luna",
       "replacementVersion": "1.0.0"
@@ -557,7 +568,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-5"
+        "gpt-5",
+        "gpt-5-2025-08-07"
       ],
       "replacementName": "gpt-6.2-sol",
       "replacementVersion": "1.0.0"
@@ -568,7 +580,8 @@
         "custom.llm-models"
       ],
       "matchPackageNames": [
-        "gpt-5-nano"
+        "gpt-5-nano",
+        "gpt-5-nano-2025-08-07"
       ],
       "replacementName": "gpt-6-luna",
       "replacementVersion": "1.0.0"
