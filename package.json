@@ -1,6 +1,6 @@
 {
   "name": "modelbot",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Dependabot for LLMs: finds retired AI model IDs and stale hardcoded token prices in your code.",
   "main": "src/scan.js",
   "bin": {

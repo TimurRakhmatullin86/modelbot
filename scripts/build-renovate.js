@@ -11,9 +11,11 @@ const DATASOURCE = "llm-models";
 
 // Only models with a replacement, and only exact IDs (no regex patterns), so every match has a rule.
 const models = dep.models.filter((m) => m.replacement);
+// Dated snapshots ("gpt-4o-2024-08-06") shut down with the model they belong to.
+const idsOf = (m) => [m.id, ...(m.snapshots || [])];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Longest first so "gpt-4o-mini" wins over "gpt-4o".
-const alternation = models.map((m) => esc(m.id)).sort((a, b) => b.length - a.length).join("|");
+const alternation = models.flatMap(idsOf).map(esc).sort((a, b) => b.length - a.length).join("|");
 
 const fileMatch = ["\\.(py|js|mjs|cjs|ts|tsx|jsx|go|rb|java|kt|rs|cs|php)$", "\\.(ya?ml|toml|json)$", "(^|/)\\.env\\.example$"];
 const ignorePaths = ["**/node_modules/**", "**/test/**", "**/tests/**", "**/__tests__/**", "**/fixtures/**", "**/docs/**", "**/*.lock", "**/package-lock.json"];
@@ -65,7 +67,7 @@ const preset = {
     ...models.map((m) => ({
       description: `${m.id}: ${m.status}${m.date ? " " + m.date : ""}. Source: ${m.source}`,
       matchDatasources: [`custom.${DATASOURCE}`],
-      matchPackageNames: [m.id],
+      matchPackageNames: idsOf(m),
       replacementName: m.replacement,
       replacementVersion: "1.0.0",
     })),

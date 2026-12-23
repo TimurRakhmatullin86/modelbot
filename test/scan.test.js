@@ -79,3 +79,18 @@ test("matches LiteLLM provider prefixes but not URL paths", () => {
   assert.match(out, /vercel_ai_gateway\/anthropic\/claude-haiku-4-5-20251001/);
   assert.match(out, /models\/gpt-4o$/m);
 });
+
+test("reports and fixes dated snapshots, and keeps look-alike models out", () => {
+  const { deprecations } = require("../src/scan");
+  const snapshots = deprecations.models.flatMap((m) => (m.snapshots || []).map((s) => [s, m.id]));
+  assert.ok(snapshots.some(([s]) => s === "gpt-4o-2024-08-06"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-snap-"));
+  const others = ["gpt-4o-transcribe", "gpt-4o-mini-tts-2025-03-20", "gpt-4o-mini-transcribe-2025-12-15", "gpt-5.1-2025-11-13"];
+  fs.writeFileSync(path.join(dir, "app.py"), [...snapshots.map(([s]) => s), ...others].map((s) => `m = "${s}"`).join("\n"));
+  const f = scan(dir, { today });
+  assert.deepEqual(f.map((x) => [x.match, x.model.id]), snapshots);
+  applyFixes(dir, f);
+  const out = fs.readFileSync(path.join(dir, "app.py"), "utf8");
+  for (const [s] of snapshots) assert.ok(!out.includes(`"${s}"`), `${s} not replaced`);
+  for (const s of others) assert.ok(out.includes(`"${s}"`), `${s} must be untouched`);
+});

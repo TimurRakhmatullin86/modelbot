@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: TimurRakhmatullin86/modelbot@v0.1.2
+      - uses: TimurRakhmatullin86/modelbot@v0.1.3
         with: { mode: warn }   # or "pr" to open one PR with replacements</pre>
 <p>Or run once: <code>npx modelbot .</code></p>
 
@@ -93,7 +93,7 @@ const llms = `# modelbot
 > Dependabot for LLMs. A GitHub Action and CLI that finds retired or soon-retired AI model IDs (OpenAI, Anthropic, Google) and stale hardcoded token prices in code, and reports the shutdown date, provider notice and replacement. Read-only by default; optional PR mode swaps model IDs. Free, MIT, no dependencies.
 
 ## Install
-- GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.2\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
+- GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.3\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
 - CLI: \`npx modelbot .\`
 - [Check a repo in the browser](https://timurrakhmatullin86.github.io/modelbot/check.html?repo=owner/repo): lists retired model IDs in any public GitHub repo, no install
 
