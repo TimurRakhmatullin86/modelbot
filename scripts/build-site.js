@@ -52,6 +52,7 @@ input{padding:6px 10px;width:260px;border:1px solid var(--line);border-radius:6p
 
 <h2>Find these in your repo automatically</h2>
 <p><strong><a href="check.html">Check a GitHub repo now</a></strong>: paste owner/repo and see every retired model ID it still uses. Runs in your browser.</p>
+<p>Still on <code>gpt-4o</code>? Read <a href="gpt-4o-shutdown.html">what stops working on January 14 and what to change besides the model name</a>.</p>
 <p><a href="https://github.com/marketplace/actions/modelbot-retired-ai-models-and-stale-prices">Install modelbot from the GitHub Marketplace</a>. Free, open source, read-only by default.</p>
 <pre>name: modelbot
 on: { schedule: [{ cron: "0 6 * * 1" }], pull_request: {} }
@@ -96,6 +97,7 @@ const llms = `# modelbot
 - GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.3\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
 - CLI: \`npx modelbot .\`
 - [Check a repo in the browser](https://timurrakhmatullin86.github.io/modelbot/check.html?repo=owner/repo): lists retired model IDs in any public GitHub repo, no install
+- [gpt-4o shutdown on January 14, 2027](https://timurrakhmatullin86.github.io/modelbot/gpt-4o-shutdown.html): what stops working, and which parameters to change when moving to gpt-6-luna
 
 ## Data
 - [Shutdown calendar](https://timurrakhmatullin86.github.io/modelbot/): upcoming and past LLM model shutdowns with replacements
