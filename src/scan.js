@@ -21,6 +21,9 @@ const compiled = deprecations.models.map((m) => ({
   re: new RegExp(`(?:(?<![\\w.\\-/])|(?<=(?<![\\w.\\-])${PROVIDER_PREFIX}))${m.pattern}(?![\\w.\\-])`, "g"),
 }));
 
+// Cheap first pass: most lines name no model at all, so skip the per-model checks for them.
+const anyModel = new RegExp(deprecations.models.map((m) => `(?:${m.pattern})`).join("|"));
+
 // Fine-tuned IDs such as "ft:gpt-4o-mini-2024-07-18:org::abc123" stop working when their
 // base model is shut down. They are reported but never rewritten: swapping in the base
 // model's replacement would silently drop the fine-tune.
@@ -94,7 +97,7 @@ function scanFile(file, root, today) {
   const findings = [];
   let lastModel = null; // most recent model id seen, for price checks
   lines.forEach((line, i) => {
-    for (const m of compiled) {
+    if (anyModel.test(line)) for (const m of compiled) {
       m.re.lastIndex = 0;
       let mm;
       while ((mm = m.re.exec(line))) {
