@@ -97,7 +97,7 @@ function scanFile(file, root, today) {
         if (line.slice(0, mm.index).endsWith("ft:")) continue; // handled below
         findings.push({
           kind: "model", file: rel, line: i + 1, match: mm[0], model: m, passive,
-          fixable: !passive && Boolean(m.replacement),
+          fixable: !passive && Boolean(m.replacement) && !m.manual,
         });
       }
     }

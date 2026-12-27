@@ -20,7 +20,7 @@ function row(m) {
   const p = prices.models[m.replacement];
   const status = m.status === "rerouted" ? "silently rerouted" : m.date && days(m.date) >= 0 ? `in ${days(m.date)} days` : "shut down";
   return `<tr><td><code>${esc(m.id)}</code></td><td>${esc(m.provider)}</td><td>${esc(m.date || m.note || "")}</td>` +
-    `<td class="${days(m.date) >= 0 ? "soon" : "gone"}">${esc(status)}</td><td><code>${esc(m.replacement)}</code></td>` +
+    `<td class="${days(m.date) >= 0 ? "soon" : "gone"}">${esc(status)}</td><td><code>${esc(m.replacement)}</code>${m.hint ? `<br><small>${esc(m.hint)}</small>` : ""}</td>` +
     `<td>${p ? `${usd(p.in)} / ${usd(p.out)}` : "-"}</td><td><a href="${esc(m.source)}" rel="noopener">source</a></td></tr>`;
 }
 
@@ -56,14 +56,14 @@ input{padding:6px 10px;width:260px;border:1px solid var(--line);border-radius:6p
 <p><a href="https://github.com/marketplace/actions/modelbot-retired-ai-models-and-stale-prices">Install modelbot from the GitHub Marketplace</a>. Free, open source, read-only by default.</p>
 <pre>name: modelbot
 on: { schedule: [{ cron: "0 6 * * 1" }], pull_request: {} }
-permissions: { contents: write, pull-requests: write }
+permissions: { contents: read }
 jobs:
   modelbot:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: TimurRakhmatullin86/modelbot@v0.1.3
-        with: { mode: warn }   # or "pr" to open one PR with replacements</pre>
+      - uses: TimurRakhmatullin86/modelbot@v0.1.4
+        with: { mode: warn }   # report only; nothing in the repo changes</pre>
 <p>Or run once: <code>npx modelbot .</code></p>
 
 <h2>Shutting down next</h2>
@@ -94,7 +94,7 @@ const llms = `# modelbot
 > Dependabot for LLMs. A GitHub Action and CLI that finds retired or soon-retired AI model IDs (OpenAI, Anthropic, Google) and stale hardcoded token prices in code, and reports the shutdown date, provider notice and replacement. Read-only by default; optional PR mode swaps model IDs. Free, MIT, no dependencies.
 
 ## Install
-- GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.3\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
+- GitHub Action: \`uses: TimurRakhmatullin86/modelbot@v0.1.4\` (inputs: mode warn|pr, path, fail-on none|deprecated|shutdown)
 - CLI: \`npx modelbot .\`
 - [Check a repo in the browser](https://timurrakhmatullin86.github.io/modelbot/check.html?repo=owner/repo): lists retired model IDs in any public GitHub repo, no install
 - [gpt-4o shutdown on January 14, 2027](https://timurrakhmatullin86.github.io/modelbot/gpt-4o-shutdown.html): what stops working, and which parameters to change when moving to gpt-6-luna

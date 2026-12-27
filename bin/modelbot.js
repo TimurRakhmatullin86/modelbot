@@ -3,7 +3,7 @@
 const path = require("path");
 const { scan } = require("../src/scan");
 const { applyFixes } = require("../src/fix");
-const { markdown, when } = require("../src/report");
+const { markdown, when, advice } = require("../src/report");
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -42,7 +42,7 @@ if (flag("--json")) {
     const msg = f.kind === "model"
       ? (f.fineTuned
         ? `Fine-tuned model ${f.match} is built on ${f.model.id}, which ${when(f.model, today)}. It stops working with its base model; retrain on a current base (for example ${f.model.replacement}, if it supports fine-tuning). Source: ${f.model.source}`
-        : `${f.model.id} ${when(f.model, today)}. Replacement: ${f.model.replacement}. Source: ${f.model.source}`)
+        : `${f.model.id} ${when(f.model, today)}. Replacement: ${advice(f.model)}. Source: ${f.model.source}`)
       : `Hardcoded price for ${f.model} (${f.key}=${f.found}) differs from current list price ${f.expected ?? f.current + " per 1M tokens"}`;
     const level = f.kind === "model" && f.model.status !== "deprecated" ? "error" : "warning";
     const file = path.posix.join(opt("--prefix", "."), f.file);
@@ -53,7 +53,7 @@ if (flag("--json")) {
 } else {
   for (const f of findings) {
     if (f.kind === "model") {
-      console.log(`${f.file}:${f.line}  ${f.fineTuned ? `${f.match} (fine-tuned on ${f.model.id})` : f.model.id}  ${when(f.model, today)}  -> ${f.fineTuned ? `retrain on ${f.model.replacement}` : f.model.replacement}${f.passive ? "  (test/catalog)" : ""}`);
+      console.log(`${f.file}:${f.line}  ${f.fineTuned ? `${f.match} (fine-tuned on ${f.model.id})` : f.model.id}  ${when(f.model, today)}  -> ${f.fineTuned ? `retrain on ${f.model.replacement}` : advice(f.model)}${f.passive ? "  (test/catalog)" : ""}`);
     } else {
       console.log(`${f.file}:${f.line}  price ${f.model} ${f.key}=${f.found}  current ${f.expected ?? f.current + " per 1M"}`);
     }

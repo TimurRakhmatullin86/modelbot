@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-27",
  "models": [
   {
    "provider": "openai",
@@ -299,7 +299,7 @@
   {
    "provider": "anthropic",
    "id": "claude-sonnet-4-20250514",
-   "pattern": "claude-sonnet-4-20250514",
+   "pattern": "claude-sonnet-4-(20250514|0)(?![\\w\\-])",
    "status": "shutdown",
    "replacement": "claude-sonnet-5-5",
    "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
@@ -308,7 +308,7 @@
   {
    "provider": "anthropic",
    "id": "claude-opus-4-20250514",
-   "pattern": "claude-opus-4-20250514",
+   "pattern": "claude-opus-4-(20250514|0)(?![\\w\\-])",
    "status": "shutdown",
    "replacement": "claude-opus-4-8",
    "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
@@ -317,7 +317,7 @@
   {
    "provider": "anthropic",
    "id": "claude-opus-4-1-20250805",
-   "pattern": "claude-opus-4-1-20250805",
+   "pattern": "claude-opus-4-1(-20250805)?(?![\\w\\-])",
    "status": "shutdown",
    "replacement": "claude-opus-4-8",
    "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
@@ -328,7 +328,7 @@
    "id": "claude-sonnet-4-5-20250929",
    "pattern": "claude-sonnet-4-5(-20250929)?(?![\\w\\-])",
    "status": "shutdown",
-   "replacement": "claude-sonnet-5-5",
+   "replacement": "claude-sonnet-5-6",
    "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
    "date": "2026-11-30"
   },
@@ -346,7 +346,7 @@
    "id": "claude-opus-4-5-20251101",
    "pattern": "claude-opus-4-5(-20251101)?(?![\\w\\-])",
    "status": "deprecated",
-   "replacement": "claude-opus-5-5",
+   "replacement": "claude-opus-5-6",
    "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
    "date": "2027-01-22"
   },
@@ -383,11 +383,14 @@
   {
    "provider": "google",
    "id": "gemini-2.0-flash",
-   "pattern": "gemini-2\\.0-flash(?!-lite)",
+   "pattern": "gemini-2\\.0-flash(?:-001)?(?![\\w.\\-])",
    "status": "shutdown",
    "replacement": "gemini-3.6-flash",
    "source": "https://ai.google.dev/gemini-api/docs/deprecations",
-   "date": "2026-06-01"
+   "date": "2026-06-01",
+   "snapshots": [
+    "gemini-2.0-flash-001"
+   ]
   },
   {
    "provider": "google",
@@ -452,6 +455,333 @@
    "date": "2026-12-11",
    "snapshots": [
     "gpt-5-nano-2025-08-07"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "tts-1",
+   "pattern": "tts-1(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-realtime-2.1-mini",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-06",
+   "manual": true,
+   "hint": "not a drop-in: it runs on the Realtime API, not on /v1/audio/speech"
+  },
+  {
+   "provider": "openai",
+   "id": "tts-1-hd",
+   "pattern": "tts-1-hd(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-realtime-2.1-mini",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-06",
+   "manual": true,
+   "hint": "not a drop-in: it runs on the Realtime API, not on /v1/audio/speech"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-4o-mini-tts",
+   "pattern": "(?:gpt-4o-mini-tts-2025-03-20|gpt-4o-mini-tts-2025-12-15|gpt-4o-mini-tts)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-realtime-2.1-mini",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-06",
+   "snapshots": [
+    "gpt-4o-mini-tts-2025-03-20",
+    "gpt-4o-mini-tts-2025-12-15"
+   ],
+   "manual": true,
+   "hint": "not a drop-in: it runs on the Realtime API, not on /v1/audio/speech"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-realtime",
+   "pattern": "(?:gpt-realtime-2025-08-28|gpt-realtime)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-realtime-2.1",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-20",
+   "snapshots": [
+    "gpt-realtime-2025-08-28"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-realtime-mini",
+   "pattern": "(?:gpt-realtime-mini-2025-12-15|gpt-realtime-mini)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-realtime-2.1-mini",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-20",
+   "snapshots": [
+    "gpt-realtime-mini-2025-12-15"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-audio",
+   "pattern": "(?:gpt-audio-2025-08-28|gpt-audio)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-audio-1.5",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-20",
+   "snapshots": [
+    "gpt-audio-2025-08-28"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-audio-mini",
+   "pattern": "(?:gpt-audio-mini-2025-12-15|gpt-audio-mini)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-audio-1.5",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-20",
+   "snapshots": [
+    "gpt-audio-mini-2025-12-15"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-4o-mini-transcribe-2025-03-20",
+   "pattern": "gpt-4o-mini-transcribe-2025-03-20(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-transcribe",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-01-20",
+   "manual": true,
+   "hint": "gpt-live-transcribe is the other listed option; check response_format and streaming first"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-image-2",
+   "pattern": "(?:gpt-image-2-2026-04-21|gpt-image-2)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-image-2.6-flare",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-02-10",
+   "snapshots": [
+    "gpt-image-2-2026-04-21"
+   ],
+   "manual": true,
+   "hint": "gpt-image-2.6-sunburst is the other listed option"
+  },
+  {
+   "provider": "openai",
+   "id": "whisper-1",
+   "pattern": "whisper-1(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-transcribe",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-02-26",
+   "manual": true,
+   "hint": "gpt-live-transcribe is the other listed option; check response_format and streaming first"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-4o-transcribe",
+   "pattern": "gpt-4o-transcribe(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-transcribe",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-02-26",
+   "manual": true,
+   "hint": "gpt-live-transcribe is the other listed option; check response_format and streaming first"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-4o-mini-transcribe",
+   "pattern": "(?:gpt-4o-mini-transcribe-2025-12-15|gpt-4o-mini-transcribe)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-transcribe",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-02-26",
+   "snapshots": [
+    "gpt-4o-mini-transcribe-2025-12-15"
+   ],
+   "manual": true,
+   "hint": "gpt-live-transcribe is the other listed option; check response_format and streaming first"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-4o-transcribe-diarize",
+   "pattern": "gpt-4o-transcribe-diarize(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-transcribe",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-02-26",
+   "manual": true,
+   "hint": "gpt-live-transcribe is the other listed option; check response_format and streaming first"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-5.3-codex",
+   "pattern": "gpt-5\\.3-codex(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-6.2-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-04-01"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-5.4-nano",
+   "pattern": "(?:gpt-5\\.4-nano-2026-03-17|gpt-5\\.4-nano)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-6-luna",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-04-01",
+   "snapshots": [
+    "gpt-5.4-nano-2026-03-17"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-5.1",
+   "pattern": "(?:gpt-5\\.1-2025-11-13|gpt-5\\.1)(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-6.2-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-04-01",
+   "snapshots": [
+    "gpt-5.1-2025-11-13"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-realtime-2",
+   "pattern": "gpt-realtime-2(?![\\w.\\-])",
+   "status": "deprecated",
+   "replacement": "gpt-realtime-2.1",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2027-06-01"
+  },
+  {
+   "provider": "openai",
+   "id": "o3",
+   "pattern": "(?:o3-2025-04-16|(?<=\\bmodel(?:_?(?:name|id))?[\"\\']?\\s*[:=]\\s*[\"\\'])o3(?=[\"\\']))(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-6.2-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-12-11",
+   "snapshots": [
+    "o3-2025-04-16"
+   ],
+   "contextual": true
+  },
+  {
+   "provider": "openai",
+   "id": "o1",
+   "pattern": "(?:o1-2024-12-17|(?<=\\bmodel(?:_?(?:name|id))?[\"\\']?\\s*[:=]\\s*[\"\\'])o1(?=[\"\\']))(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-5.6-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-10-23",
+   "snapshots": [
+    "o1-2024-12-17"
+   ],
+   "contextual": true
+  },
+  {
+   "provider": "openai",
+   "id": "o3-pro",
+   "pattern": "(?:o3-pro-2025-06-10|o3-pro)(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-6.2-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-12-11",
+   "snapshots": [
+    "o3-pro-2025-06-10"
+   ],
+   "manual": true,
+   "hint": "use the Responses API with reasoning.mode: pro"
+  },
+  {
+   "provider": "openai",
+   "id": "o1-pro",
+   "pattern": "(?:o1-pro-2025-03-19|o1-pro)(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-5.6-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-10-23",
+   "snapshots": [
+    "o1-pro-2025-03-19"
+   ],
+   "manual": true,
+   "hint": "use the Responses API with reasoning.mode: pro"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-5-pro",
+   "pattern": "(?:gpt-5-pro-2025-10-06|gpt-5-pro)(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-6.2-sol",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-12-11",
+   "snapshots": [
+    "gpt-5-pro-2025-10-06"
+   ],
+   "manual": true,
+   "hint": "use the Responses API with reasoning.mode: pro"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-4.1-nano",
+   "pattern": "(?:gpt-4\\.1-nano-2025-04-14|gpt-4\\.1-nano)(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-5.6-luna",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-10-23",
+   "snapshots": [
+    "gpt-4.1-nano-2025-04-14"
+   ]
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-image-1",
+   "pattern": "gpt-image-1(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-image-2.6-flare",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-10-23",
+   "manual": true,
+   "hint": "gpt-image-2.6-sunburst is the other listed option"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-image-1-mini",
+   "pattern": "gpt-image-1-mini(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-image-2.6-flare",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-12-01",
+   "manual": true,
+   "hint": "gpt-image-2.6-sunburst is the other listed option"
+  },
+  {
+   "provider": "openai",
+   "id": "gpt-image-1.5",
+   "pattern": "(?:gpt-image-1\\.5-2025-12-16|gpt-image-1\\.5)(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gpt-image-2.6-flare",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "date": "2026-12-01",
+   "snapshots": [
+    "gpt-image-1.5-2025-12-16"
+   ],
+   "manual": true,
+   "hint": "gpt-image-2.6-sunburst is the other listed option"
+  },
+  {
+   "provider": "google",
+   "id": "gemini-2.0-flash-lite",
+   "pattern": "(?:gemini-2\\.0-flash-lite-001|gemini-2\\.0-flash-lite)(?![\\w.\\-])",
+   "status": "shutdown",
+   "replacement": "gemini-3.1-flash-lite",
+   "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+   "date": "2026-06-01",
+   "snapshots": [
+    "gemini-2.0-flash-lite-001"
    ]
   }
  ]

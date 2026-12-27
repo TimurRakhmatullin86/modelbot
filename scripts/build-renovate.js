@@ -9,10 +9,11 @@ const root = path.join(__dirname, "..");
 const dep = require(path.join(root, "data", "deprecations.json"));
 const DATASOURCE = "llm-models";
 
-// Only models with a replacement, and only exact IDs (no regex patterns), so every match has a rule.
-const models = dep.models.filter((m) => m.replacement);
+// Only models whose replacement is a plain ID swap ("manual" ones are report-only), and only exact IDs (no regex patterns), so every match has a rule.
+const models = dep.models.filter((m) => m.replacement && !m.manual);
 // Dated snapshots ("gpt-4o-2024-08-06") shut down with the model they belong to.
-const idsOf = (m) => [m.id, ...(m.snapshots || [])];
+// "contextual" IDs ("o3") are too short to match in any quoted string, so only their snapshots are listed.
+const idsOf = (m) => [...(m.contextual ? [] : [m.id]), ...(m.snapshots || [])];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Longest first so "gpt-4o-mini" wins over "gpt-4o".
 const alternation = models.flatMap(idsOf).map(esc).sort((a, b) => b.length - a.length).join("|");

@@ -84,16 +84,15 @@ on:
   schedule:
     - cron: "0 6 * * 1" # Mondays
 permissions:
-  contents: write       # only needed for mode: pr
-  pull-requests: write  # only needed for mode: pr
+  contents: read
 jobs:
   modelbot:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: TimurRakhmatullin86/modelbot@v0.1.3
+      - uses: TimurRakhmatullin86/modelbot@v0.1.4
         with:
-          mode: warn   # or "pr" to open one PR that swaps the IDs
+          mode: warn   # report only; nothing in the repo changes
 `;
 }
 
@@ -138,7 +137,7 @@ function render(owner, repo, branch, hits, n, truncated) {
       `<tr><td><a href="${blob(h)}">${esc(h.path)}:${h.line}</a>${h.passive ? ' <span class="muted">(test/doc/catalog)</span>' : ""}</td>` +
       `<td><code>${esc(h.ft || h.m.id)}</code>${h.ft ? `<br><span class="muted">fine-tuned on ${esc(h.m.id)}</span>` : ""}</td>` +
       `<td><a href="${esc(h.m.source)}">${when(h.m)}</a></td>` +
-      `<td>${h.ft ? "retrain on " : ""}<code>${esc(h.m.replacement || "-")}</code></td></tr>`).join("") + `</table>`;
+      `<td>${h.ft ? "retrain on " : ""}<code>${esc(h.m.replacement || "-")}</code>${h.m.hint ? `<br><span class="muted">${esc(h.m.hint)}</span>` : ""}</td></tr>`).join("") + `</table>`;
     if (hits.length > 300) html += `<p class="muted">+${hits.length - 300} more.</p>`;
     html += `<p class="muted">Newer models can reject parameters older ones accepted (Claude 4.7 and later reject a non-default <code>temperature</code>; GPT-6 models reject it unless reasoning effort is <code>none</code>), so test before you switch.</p>`;
   }
