@@ -16,7 +16,9 @@ test("finds retired IDs inside string literals only", () => {
   assert.ok(ids.includes("gpt-3.5-turbo"));
   assert.ok(ids.includes("claude-3-5-sonnet-20241022"));
   assert.ok(!ids.includes("gpt-4"), "comment mention must be ignored");
-  assert.ok(!f.some((x) => x.match.startsWith("gpt-4o-transcribe")), "gpt-4o-transcribe is a different model");
+  const tr = f.find((x) => x.match === "gpt-4o-transcribe");
+  assert.equal(tr.model.id, "gpt-4o-transcribe", "gpt-4o-transcribe is its own model, not gpt-4o");
+  assert.equal(tr.fixable, false);
 });
 
 test("marks tests as passive and not fixable", () => {
@@ -48,6 +50,8 @@ test("every deprecation entry has a replacement priced in the data", () => {
   const { deprecations, prices } = require("../src/scan");
   for (const m of deprecations.models) {
     assert.ok(m.replacement, `${m.id} has no replacement`);
+    // gpt-transcribe is billed per minute and has no token price in the table.
+    if (m.replacement === "gpt-transcribe") continue;
     assert.ok(prices[m.replacement], `replacement ${m.replacement} for ${m.id} missing from prices.json`);
   }
 });
@@ -85,12 +89,47 @@ test("reports and fixes dated snapshots, and keeps look-alike models out", () =>
   const snapshots = deprecations.models.flatMap((m) => (m.snapshots || []).map((s) => [s, m.id]));
   assert.ok(snapshots.some(([s]) => s === "gpt-4o-2024-08-06"));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-snap-"));
-  const others = ["gpt-4o-transcribe", "gpt-4o-mini-tts-2025-03-20", "gpt-4o-mini-transcribe-2025-12-15", "gpt-5.1-2025-11-13"];
+  const others = ["gpt-5.4-mini", "gpt-5.1-foo", "gpt-image-2.6-flare", "gpt-realtime-2.1", "gemini-2.5-flash-lite"];
   fs.writeFileSync(path.join(dir, "app.py"), [...snapshots.map(([s]) => s), ...others].map((s) => `m = "${s}"`).join("\n"));
   const f = scan(dir, { today });
   assert.deepEqual(f.map((x) => [x.match, x.model.id]), snapshots);
   applyFixes(dir, f);
   const out = fs.readFileSync(path.join(dir, "app.py"), "utf8");
-  for (const [s] of snapshots) assert.ok(!out.includes(`"${s}"`), `${s} not replaced`);
+  const manual = new Set(deprecations.models.filter((m) => m.manual).map((m) => m.id));
+  for (const [s, id] of snapshots) if (!manual.has(id)) assert.ok(!out.includes(`"${s}"`), `${s} not replaced`);
   for (const s of others) assert.ok(out.includes(`"${s}"`), `${s} must be untouched`);
+});
+
+test("every model ID matches exactly one entry, and replacements are current", () => {
+  const { deprecations, compiled } = require("../src/scan");
+  const hits = (line) => compiled.filter((m) => { m.re.lastIndex = 0; return m.re.test(line); }).map((m) => m.id);
+  for (const m of deprecations.models) {
+    for (const id of [m.id, ...(m.snapshots || [])]) assert.deepEqual(hits(`model="${id}"`), [m.id], id);
+    assert.deepEqual(hits(`model="${m.replacement}"`), [], `replacement ${m.replacement} is itself retired`);
+  }
+});
+
+test("bare o1/o3 count only as a model value", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-o3-"));
+  fs.writeFileSync(path.join(dir, "a.py"), 'call(model="o3")\npollutants = ["o3", "no2"]\nc = {"model": "o1"}\n');
+  assert.deepEqual(scan(dir, { today }).map((x) => [x.line, x.model.id]), [[1, "o3"], [3, "o1"]]);
+});
+
+test("--fix leaves models that need more than an ID swap", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-manual-"));
+  const src = 'speak(model="tts-1")\nhear(model="whisper-1")\nthink(model="o3-pro")\n';
+  fs.writeFileSync(path.join(dir, "a.py"), src);
+  const f = scan(dir, { today });
+  assert.equal(f.length, 3);
+  assert.ok(f.every((x) => !x.fixable && x.model.hint));
+  applyFixes(dir, f);
+  assert.equal(fs.readFileSync(path.join(dir, "a.py"), "utf8"), src);
+});
+
+test("an announced shutdown counts as shut down after its date", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-date-"));
+  fs.writeFileSync(path.join(dir, "a.py"), 'call(model="gpt-4o")\n');
+  const status = (day) => scan(dir, { today: day })[0].model.status;
+  assert.equal(status("2027-01-14"), "deprecated");
+  assert.equal(status("2027-01-15"), "shutdown");
 });

@@ -21,6 +21,9 @@ const compiled = deprecations.models.map((m) => ({
   re: new RegExp(`(?:(?<![\\w.\\-/])|(?<=(?<![\\w.\\-])${PROVIDER_PREFIX}))${m.pattern}(?![\\w.\\-])`, "g"),
 }));
 
+// Cheap first pass: most lines name no model at all, so skip the per-model checks for them.
+const anyModel = new RegExp(deprecations.models.map((m) => `(?:${m.pattern})`).join("|"));
+
 // Fine-tuned IDs such as "ft:gpt-4o-mini-2024-07-18:org::abc123" stop working when their
 // base model is shut down. They are reported but never rewritten: swapping in the base
 // model's replacement would silently drop the fine-tune.
@@ -34,6 +37,11 @@ function baseModel(base) {
     if (hit) return hit.m;
   }
   return null;
+}
+
+// A "deprecated" entry becomes "shutdown" once its date has passed, without a data release.
+function atDate(m, today) {
+  return m.status === "deprecated" && m.date && m.date < today ? { ...m, status: "shutdown" } : m;
 }
 
 function walk(root, out = []) {
@@ -89,15 +97,15 @@ function scanFile(file, root, today) {
   const findings = [];
   let lastModel = null; // most recent model id seen, for price checks
   lines.forEach((line, i) => {
-    for (const m of compiled) {
+    if (anyModel.test(line)) for (const m of compiled) {
       m.re.lastIndex = 0;
       let mm;
       while ((mm = m.re.exec(line))) {
         if (!inStringContext(line, mm.index, ext)) continue;
         if (line.slice(0, mm.index).endsWith("ft:")) continue; // handled below
         findings.push({
-          kind: "model", file: rel, line: i + 1, match: mm[0], model: m, passive,
-          fixable: !passive && Boolean(m.replacement),
+          kind: "model", file: rel, line: i + 1, match: mm[0], model: atDate(m, today), passive,
+          fixable: !passive && Boolean(m.replacement) && !m.manual,
         });
       }
     }
@@ -106,7 +114,7 @@ function scanFile(file, root, today) {
     while ((ft = FT_RE.exec(line))) {
       if (!inStringContext(line, ft.index, ext)) continue;
       const m = baseModel(ft[1].toLowerCase());
-      if (m) findings.push({ kind: "model", file: rel, line: i + 1, match: ft[0], model: m, passive, fineTuned: true, fixable: false });
+      if (m) findings.push({ kind: "model", file: rel, line: i + 1, match: ft[0], model: atDate(m, today), passive, fineTuned: true, fixable: false });
     }
     const idMatch = line.match(/["']([a-z0-9][a-z0-9.\-:]{2,60})["']/i);
     if (idMatch && prices[idMatch[1]]) lastModel = { id: idMatch[1], line: i };

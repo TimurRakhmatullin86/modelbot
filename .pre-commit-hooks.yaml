@@ -1,0 +1,7 @@
+- id: modelbot
+  name: modelbot (retired LLM model IDs)
+  description: Fails when code uses an LLM model ID that is already shut down.
+  entry: modelbot
+  language: node
+  pass_filenames: false
+  always_run: true

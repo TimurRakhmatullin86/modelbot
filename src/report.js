@@ -8,6 +8,11 @@ function when(m, today) {
   return d < 0 ? `shut down ${m.date}` : `shuts down ${m.date} (in ${d} days)`;
 }
 
+// Models marked "manual" need more than an ID swap, so they are reported but never rewritten.
+function advice(m) {
+  return `${m.replacement}${m.hint ? ` (${m.hint})` : ""}`;
+}
+
 function unitName(u) {
   return u === 1e6 ? "per 1M tokens" : u === 1e3 ? "per 1K tokens" : "per token";
 }
@@ -28,7 +33,7 @@ function markdown(findings, { today, mode = "warn" } = {}) {
       const m = list[0].model;
       const where = list.slice(0, 5).map((f) => `\`${f.file}:${f.line}\`${f.passive ? " (test/catalog)" : ""}`).join("<br>") +
         (list.length > 5 ? `<br>+${list.length - 5} more` : "");
-      out.push(`| \`${id}\` | [${when(m, today)}](${m.source}) | ${list[0].fineTuned ? `retrain on \`${m.replacement || "a current model"}\`` : `\`${m.replacement || "-"}\``} | ${where} |`);
+      out.push(`| \`${id}\` | [${when(m, today)}](${m.source}) | ${list[0].fineTuned ? `retrain on \`${m.replacement || "a current model"}\`` : `\`${m.replacement || "-"}\`${m.hint ? ` (${m.hint})` : ""}`} | ${where} |`);
     }
     out.push("");
   }
@@ -46,4 +51,4 @@ function markdown(findings, { today, mode = "warn" } = {}) {
   return out.join("\n");
 }
 
-module.exports = { markdown, when };
+module.exports = { markdown, when, advice };
