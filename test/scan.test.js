@@ -125,3 +125,11 @@ test("--fix leaves models that need more than an ID swap", () => {
   applyFixes(dir, f);
   assert.equal(fs.readFileSync(path.join(dir, "a.py"), "utf8"), src);
 });
+
+test("an announced shutdown counts as shut down after its date", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelbot-date-"));
+  fs.writeFileSync(path.join(dir, "a.py"), 'call(model="gpt-4o")\n');
+  const status = (day) => scan(dir, { today: day })[0].model.status;
+  assert.equal(status("2027-01-14"), "deprecated");
+  assert.equal(status("2027-01-15"), "shutdown");
+});

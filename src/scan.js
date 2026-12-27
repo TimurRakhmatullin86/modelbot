@@ -36,6 +36,11 @@ function baseModel(base) {
   return null;
 }
 
+// A "deprecated" entry becomes "shutdown" once its date has passed, without a data release.
+function atDate(m, today) {
+  return m.status === "deprecated" && m.date && m.date < today ? { ...m, status: "shutdown" } : m;
+}
+
 function walk(root, out = []) {
   for (const ent of fs.readdirSync(root, { withFileTypes: true })) {
     const p = path.join(root, ent.name);
@@ -96,7 +101,7 @@ function scanFile(file, root, today) {
         if (!inStringContext(line, mm.index, ext)) continue;
         if (line.slice(0, mm.index).endsWith("ft:")) continue; // handled below
         findings.push({
-          kind: "model", file: rel, line: i + 1, match: mm[0], model: m, passive,
+          kind: "model", file: rel, line: i + 1, match: mm[0], model: atDate(m, today), passive,
           fixable: !passive && Boolean(m.replacement) && !m.manual,
         });
       }
@@ -106,7 +111,7 @@ function scanFile(file, root, today) {
     while ((ft = FT_RE.exec(line))) {
       if (!inStringContext(line, ft.index, ext)) continue;
       const m = baseModel(ft[1].toLowerCase());
-      if (m) findings.push({ kind: "model", file: rel, line: i + 1, match: ft[0], model: m, passive, fineTuned: true, fixable: false });
+      if (m) findings.push({ kind: "model", file: rel, line: i + 1, match: ft[0], model: atDate(m, today), passive, fineTuned: true, fixable: false });
     }
     const idMatch = line.match(/["']([a-z0-9][a-z0-9.\-:]{2,60})["']/i);
     if (idMatch && prices[idMatch[1]]) lastModel = { id: idMatch[1], line: i };
